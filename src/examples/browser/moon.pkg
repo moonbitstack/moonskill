@@ -11,5 +11,7 @@ import {
 options(
   "is-main": false,
   supported_targets: "js",
-  link: { "js": { "exports": [ "screen" ], "format": "esm" } },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

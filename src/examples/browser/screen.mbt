@@ -37,6 +37,7 @@ pub extend Verdict with @json.ToJson::{to_json}
 /// language: the caller is JavaScript, and a string crosses that edge in one
 /// piece. Every field is the library's own wording — a page that reworded a
 /// message would be reporting something the checker does not say.
+#export_name("screen")
 pub fn screen(text : String, root : String) -> String {
   let screening = match
     (Ok(@moonskill.parse(text, root~)) catch { error => Err(error) }) {
