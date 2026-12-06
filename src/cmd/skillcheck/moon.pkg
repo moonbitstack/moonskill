@@ -8,6 +8,7 @@ pkgtype(kind: "executable")
 import {
   "moonbitstack/moonskill",
   "moonbitstack/moonskill/fs",
+  "moonbitstack/moonjson",
   "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/json",

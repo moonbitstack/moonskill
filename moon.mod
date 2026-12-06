@@ -1,6 +1,6 @@
 name = "moonbitstack/moonskill"
 
-version = "0.2.2"
+version = "0.2.3"
 
 readme = "README.md"
 
@@ -35,5 +35,6 @@ source = "src"
 import {
   "moonbitstack/moonyaml@0.2.2",
   "moonbitstack/moonucd@0.2.2",
+  "moonbitstack/moonjson@0.5.2",
   "moonbitlang/async@0.22.11",
 }

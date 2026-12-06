@@ -39,7 +39,7 @@ async fn check_command(targets : ArrayView[String]) -> Unit {
     let faults = @fs.check(path)
     let valid = faults.length() == 0
     if json {
-      println(verdict_json(path, valid, faults).stringify())
+      println(@moonjson.dumps(verdict_json(path, valid, faults)))
     } else {
       print_human(path, valid, faults)
     }
@@ -67,7 +67,7 @@ async fn properties_command(targets : ArrayView[String]) -> Unit {
   for target in targets {
     let path = directory_of(target)
     match (Ok(@fs.load(path)) catch { e => Err(e) }) {
-      Ok(skill) => println(properties_json(skill).stringify())
+      Ok(skill) => println(@moonjson.dumps(properties_json(skill)))
       Err(error) => {
         failed = failed + 1
         println("FAIL  \{path}")
