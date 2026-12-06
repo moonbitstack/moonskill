@@ -504,7 +504,7 @@ PAGE = """<!doctype html>
   </nav>
 
   <div class="docline">
-    <span class="ref">moonbitstack</span>
+    <span class="ref"><img src="assets/logo.svg" alt="" width="15" height="15" style="vertical-align:-2.5px;margin-right:6px">moonbitstack</span>
     <span>appendix</span>
     <span>{count} public items</span>
     <span class="right">
