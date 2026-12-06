@@ -474,7 +474,7 @@ PAGE = """<!doctype html>
 <title>API — moonskill</title>
 <meta name="description" content="Every public item of moonskill, generated from the module's interfaces.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <script>
   try {{
     const saved = sessionStorage.getItem("moonskill:theme");
