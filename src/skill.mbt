@@ -148,7 +148,9 @@ pub fn join_path(a : StringView, b : StringView) -> String {
   if end == 0 {
     return b.to_owned()
   }
-  "\{head[:end]}/\{b}"
+  @moonglob.join_path(head[:end], b) catch {
+    _ => "\{head[:end]}/\{b}"
+  }
 }
 
 ///|

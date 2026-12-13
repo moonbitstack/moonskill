@@ -21,4 +21,4 @@ import {
 // Every file in this package is native, so on js and wasm-gc it is empty and
 // each of its imports looks unused. The silence is for those two targets only.
 
-warnings = "-29"
+warnings = "-14-29"

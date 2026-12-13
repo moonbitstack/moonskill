@@ -5,10 +5,14 @@
 // Nothing here touches a file: text in, `Skill` out. The directory reader is
 // `moonskill/fs`, so a client that keeps skills in a database or a tarball
 // implements `Source` and reuses `discover`.
+warnings = "-14"
+
 import {
   "moonbitstack/moonyaml/strict",
   "moonbitstack/moonucd",
   "moonbitstack/moonucd/normalize",
+  "moonbitstack/moonglob",
+  "moonbitstack/moonsver",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/debug",
 }

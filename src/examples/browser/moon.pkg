@@ -9,7 +9,6 @@ import {
 }
 
 options(
-  "is-main": false,
   supported_targets: "js",
   link: { "js": { "format": "esm" } },
 )

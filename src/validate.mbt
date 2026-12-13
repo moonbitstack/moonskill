@@ -185,3 +185,10 @@ fn is_name_char(c : Char) -> Bool {
     _ => false
   }
 }
+
+///|
+/// Whether `s` is a valid semantic version string according to `moonsver`.
+pub fn is_valid_version(s : StringView) -> Bool {
+  let _ = @moonsver.Version::parse(s.to_owned()) catch { _ => return false }
+  true
+}

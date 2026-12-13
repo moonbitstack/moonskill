@@ -13,6 +13,8 @@ pub async fn discover(&Source) -> Array[Skill]
 
 pub fn faults(StringView, root? : String, limits? : Limits) -> Array[Fault]
 
+pub fn is_valid_version(StringView) -> Bool
+
 pub fn join_path(StringView, StringView) -> String
 
 pub let limits : Limits
