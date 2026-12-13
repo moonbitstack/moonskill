@@ -38,7 +38,7 @@
   <div class="docline">
     <span class="ref"><img src="assets/logo.svg" alt="" width="15" height="15" style="vertical-align:-2.5px;margin-right:6px">moonbitstack</span>
     <span>appendix</span>
-    <span>46 public items</span>
+    <span>47 public items</span>
     <span class="right">
       <span>ap&ndash;04</span>
       <a href="https://github.com/moonbitstack/moonskill">github</a>
@@ -81,6 +81,14 @@
 </div>
 <pre class="api-sig">fn faults(StringView, root? : String, limits? : Limits) -&gt; Array[Fault]</pre>
 <div class="api-doc"><p>Every fault in a document, from the fence to the last rule.</p><p>This is the call a validator makes: a document that does not parse is one fault of kind <code>malformed</code>, and the rest of the list is whatever <code>validate</code> finds in the fields. It is the whole check of a <code>SKILL.md</code> in one function, which is what a command line and a test both want.</p></div>
+</div>
+<div class="api-item" id="is-valid-version">
+<div class="api-head">
+<code class="api-name">is_valid_version</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn is_valid_version(StringView) -&gt; Bool</pre>
+<div class="api-doc"><p>Whether <code>s</code> is a valid semantic version string according to <code>moonsver</code>.</p></div>
 </div>
 <div class="api-item" id="join-path">
 <div class="api-head">
