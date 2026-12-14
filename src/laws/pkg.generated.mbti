@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonskill/laws"
+
+// Values
+pub fn disclosure_tier_monotonic(Int32, Int32, Int32) -> Bool
+
+pub fn semver_order_antisymmetric(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn skill_description_budget_valid(Int32) -> Bool
+
+pub fn skill_name_length_valid(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

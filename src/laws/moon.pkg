@@ -1,0 +1,2 @@
+// Formal verification laws for moonskill.
+proof_enabled = true
