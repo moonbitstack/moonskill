@@ -4,6 +4,10 @@ package "moonbitstack/moonskill/laws"
 // Values
 pub fn disclosure_tier_monotonic(Int32, Int32, Int32) -> Bool
 
+pub fn resource_budget_bounded(Int32, Int32) -> Bool
+
+pub fn router_topk_bounded(Int32, Int32) -> Int32
+
 pub fn semver_order_antisymmetric(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
 
 pub fn skill_description_budget_valid(Int32) -> Bool

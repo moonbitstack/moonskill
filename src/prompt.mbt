@@ -30,6 +30,37 @@ pub fn prompt(skills : ArrayView[Skill]) -> String {
 }
 
 ///|
+/// Standard MCP resource descriptor JSON for a skill document.
+pub fn Skill::to_descriptor_json(self : Skill) -> Json {
+  let obj : Map[String, Json] = {
+    "uri": Json::string("skill://\{self.name}/\{self.document}"),
+    "name": Json::string(self.name),
+    "title": Json::string(self.name),
+    "description": Json::string(self.description),
+    "mimeType": Json::string("text/markdown"),
+  }
+  match self.license() {
+    Some(v) => obj["license"] = Json::string(v)
+    None => ()
+  }
+  match self.compatibility() {
+    Some(v) => obj["compatibility"] = Json::string(v)
+    None => ()
+  }
+  match self.metadata() {
+    Some(m) => {
+      let meta_obj : Map[String, Json] = Map([])
+      for k, v in m {
+        meta_obj[k] = Json::string(v)
+      }
+      obj["metadata"] = Json::object(meta_obj)
+    }
+    None => ()
+  }
+  Json::object(obj)
+}
+
+///|
 /// Text that can sit inside an XML element without closing it early. A
 /// description may quote an element — `Use when the task needs <table>` — and
 /// that must read as text, not as markup.

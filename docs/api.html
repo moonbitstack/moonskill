@@ -38,7 +38,7 @@
   <div class="docline">
     <span class="ref"><img src="assets/logo.svg" alt="" width="15" height="15" style="vertical-align:-2.5px;margin-right:6px">moonbitstack</span>
     <span>appendix</span>
-    <span>51 public items</span>
+    <span>67 public items</span>
     <span class="right">
       <span>ap&ndash;04</span>
       <a href="https://github.com/moonbitstack/moonskill">github</a>
@@ -58,14 +58,6 @@
     <p class="lede">The document: what a SKILL.md may say, how it is judged, and how a client reads the three tiers.</p>
 <h3 class="api-group">Values</h3>
 <div class="api-list">
-<div class="api-item" id="base-name">
-<div class="api-head">
-<code class="api-name">base_name</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn base_name(StringView) -&gt; String</pre>
-<div class="api-doc"><p>The last segment of a path, which is the directory name the specification compares a skill&#x27;s <code>name</code> against.</p></div>
-</div>
 <div class="api-item" id="discover">
 <div class="api-head">
 <code class="api-name">discover</code>
@@ -73,6 +65,14 @@
 </div>
 <pre class="api-sig">async fn discover(&amp;Source) -&gt; Array[Skill]</pre>
 <div class="api-doc"><p>Every skill a source offers, read and parsed.</p><p>A source that lists a directory with no document is a broken source, not an empty one, so <code>discover</code> refuses rather than skipping it: silently offering a model a skill it cannot open is how an agent comes to invent a tool it does not have.</p></div>
+</div>
+<div class="api-item" id="extract-refs">
+<div class="api-head">
+<code class="api-name">extract_refs</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_refs(StringView) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Extract relative Markdown link targets pointing at bundled skill folders (<code>references/</code>, <code>scripts/</code>, or <code>assets/</code>). External URLs and anchors are ignored.</p></div>
 </div>
 <div class="api-item" id="faults">
 <div class="api-head">
@@ -89,14 +89,6 @@
 </div>
 <pre class="api-sig">fn is_valid_version(StringView) -&gt; Bool</pre>
 <div class="api-doc"><p>Whether <code>s</code> is a valid semantic version string according to <code>moonsver</code>.</p></div>
-</div>
-<div class="api-item" id="join-path">
-<div class="api-head">
-<code class="api-name">join_path</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn join_path(StringView, StringView) -&gt; String</pre>
-<div class="api-doc"><p><code>a</code> and <code>b</code> with exactly one <code>/</code> between them, whichever slashes either already carries.</p><p>Paths are joined here rather than with the platform&#x27;s separator: a skill root is a key in a <code>Source</code>, and a key that reads the same on every system is the one a report can be compared against.</p></div>
 </div>
 <div class="api-item" id="limits">
 <div class="api-head">
@@ -130,6 +122,14 @@
 <pre class="api-sig">fn prompt(ArrayView[Skill]) -&gt; String</pre>
 <div class="api-doc"><p>The block a client puts in a system prompt so a model knows which skills exist, without putting their bodies in the context.</p><p>This is the first tier of the specification&#x27;s progressive disclosure: one entry per skill, the name and the description, and where the document is so the model can ask for the rest. A skill with an empty description still gets an entry — a model that cannot see the name cannot choose the skill, and the description is what <code>validate</code> reports.</p></div>
 </div>
+<div class="api-item" id="read-resource">
+<div class="api-head">
+<code class="api-name">read_resource</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn read_resource(&amp;Source, Skill, rel_path~ : StringView, max_bytes? : Int32) -&gt; Bytes raise ResourceError</pre>
+<div class="api-doc"><p>Read a tier-3 resource inside <code>skill</code> through <code>source</code>, enforcing root sandboxing via <code>Skill::resolve</code> and a maximum byte budget.</p></div>
+</div>
 <div class="api-item" id="validate">
 <div class="api-head">
 <code class="api-name">validate</code>
@@ -137,6 +137,14 @@
 </div>
 <pre class="api-sig">fn validate(Skill, limits? : Limits) -&gt; Array[Fault]</pre>
 <div class="api-doc"><p>Every rule the specification states about the frontmatter, judged against the skill&#x27;s own text.</p><p>The list is empty when the skill is valid. It is not a refusal: a validator reports all the faults at once, because a person fixing a document wants the whole list rather than the first line.</p><p>Two things are deliberately not faults. The body length and the token budget are recommendations — the specification asks for a <code>SKILL.md</code> under five hundred lines and says nothing breaks when it is longer — and an unknown key under <code>metadata</code> is the caller&#x27;s business, since the specification reserves that mapping for clients.</p></div>
+</div>
+<div class="api-item" id="validate-bundle">
+<div class="api-head">
+<code class="api-name">validate_bundle</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn validate_bundle(&amp;Source, Skill) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Verify every bundled resource link in <code>skill.body</code> resolves inside the skill root and exists in <code>source</code>. Returns a list of missing or escaping reference strings; empty means the bundle is complete.</p></div>
 </div>
 </div>
 <h3 class="api-group">Errors</h3>
@@ -192,6 +200,61 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn Refused::to_string(Self) -&gt; String</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Show</code></p>
+<div class="api-type" id="resourceerror">
+<div class="api-head">
+<code class="api-name">ResourceError</code>
+<span class="api-kind">error</span>
+</div>
+<pre class="api-sig">pub(all) suberror ResourceError</pre>
+<div class="api-doc"><p>Failure when loading a tier-3 bundled skill resource.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>OutsideRoot</code></td><td>String</td><td>The requested relative path escapes the skill root or is not relative.</td></tr><tr><td><code>TooLarge</code></td><td>Int32, Int32</td><td>The resource exceeds the caller&#x27;s byte budget.</td></tr><tr><td><code>NotFound</code></td><td>String</td><td>The resource could not be read from the source.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="resourceerror-equal">
+<div class="api-head">
+<code class="api-name">ResourceError::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="resourceerror-message">
+<div class="api-head">
+<code class="api-name">ResourceError::message</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::message(Self) -&gt; String</pre>
+<div class="api-doc"><p>Human-readable message for a <code>ResourceError</code>.</p></div>
+</div>
+<div class="api-item" id="resourceerror-not-equal">
+<div class="api-head">
+<code class="api-name">ResourceError::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="resourceerror-output">
+<div class="api-head">
+<code class="api-name">ResourceError::output</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::output(Self, &amp;Logger) -&gt; Unit</pre>
+</div>
+<div class="api-item" id="resourceerror-to-repr">
+<div class="api-head">
+<code class="api-name">ResourceError::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+<div class="api-item" id="resourceerror-to-string">
+<div class="api-head">
+<code class="api-name">ResourceError::to_string</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::to_string(Self) -&gt; String</pre>
 </div>
 </div>
 <p class="api-impl">implements <code>Show</code></p>
@@ -343,12 +406,55 @@
 <pre class="api-sig">fn Skill::summary(Self) -&gt; String</pre>
 <div class="api-doc"><p>The metadata tier: what a client puts in front of a model before the model has chosen anything, which the specification budgets at about a hundred tokens per skill. One line, so a list of them stays a list.</p></div>
 </div>
+<div class="api-item" id="skill-to-descriptor-json">
+<div class="api-head">
+<code class="api-name">Skill::to_descriptor_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::to_descriptor_json(Self) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Standard MCP resource descriptor JSON for a skill document.</p></div>
+</div>
 <div class="api-item" id="skill-to-repr">
 <div class="api-head">
 <code class="api-name">Skill::to_repr</code>
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn Skill::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="skillrouter">
+<div class="api-head">
+<code class="api-name">SkillRouter</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct SkillRouter</pre>
+<div class="api-doc"><p>Fast lexical BM25 pre-filter router for large skill catalogs (100+ skills).</p><p>Selects the top-K relevant skills for a query so only a compact tier-1 <code>&lt;available_skills&gt;</code> block enters the model context. An optional external <code>scorer</code> closure may blend semantic embedding scores on top of BM25.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>skills</code></td><td>Array[Skill]</td><td></td></tr><tr><td><code>tfs</code></td><td>Array[Map[String, Int32]]</td><td></td></tr><tr><td><code>lens</code></td><td>Array[Int32]</td><td></td></tr><tr><td><code>idf</code></td><td>Map[String, Double]</td><td></td></tr><tr><td><code>avg_len</code></td><td>Double</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillrouter-length">
+<div class="api-head">
+<code class="api-name">SkillRouter::length</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::length(Self) -&gt; Int32</pre>
+<div class="api-doc"><p>Number of indexed skills.</p></div>
+</div>
+<div class="api-item" id="skillrouter-new">
+<div class="api-head">
+<code class="api-name">SkillRouter::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::new(ArrayView[Skill]) -&gt; Self</pre>
+<div class="api-doc"><p>Build a BM25 index over <code>skills</code> using their name and description.</p></div>
+</div>
+<div class="api-item" id="skillrouter-route">
+<div class="api-head">
+<code class="api-name">SkillRouter::route</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, Skill) -&gt; Double) -&gt; Array[(Skill, Double)]</pre>
+<div class="api-doc"><p>Rank skills for <code>query</code> and return up to <code>top_k</code> <code>(skill, score)</code> pairs.</p></div>
 </div>
 </div>
 <h3 class="api-group">Traits</h3>
@@ -441,6 +547,20 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn disclosure_tier_monotonic(Int32, Int32, Int32) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="resource-budget-bounded">
+<div class="api-head">
+<code class="api-name">resource_budget_bounded</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn resource_budget_bounded(Int32, Int32) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="router-topk-bounded">
+<div class="api-head">
+<code class="api-name">router_topk_bounded</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn router_topk_bounded(Int32, Int32) -&gt; Int32</pre>
 </div>
 <div class="api-item" id="semver-order-antisymmetric">
 <div class="api-head">

@@ -110,5 +110,13 @@ async fn document_of(root : String) -> String? {
 
 ///|
 fn join(a : StringView, b : StringView) -> String {
-  @moonskill.join_path(a, b)
+  let head = a.to_owned()
+  let mut end = head.length()
+  while end > 0 && (head[end - 1] == '/' || head[end - 1] == '\\') {
+    end = end - 1
+  }
+  if end == 0 {
+    return b.to_owned()
+  }
+  "\{head[:end]}/\{b}"
 }

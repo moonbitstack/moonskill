@@ -1,6 +1,6 @@
 name = "moonbitstack/moonskill"
 
-version = "0.2.8"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -25,7 +25,6 @@ keywords = [
   "prompt",
   "cli",
   "agent",
-  "moonbit",
 ]
 
 description = "Agent Skills for MoonBit: discover skill directories, read SKILL.md, validate it against the specification."

@@ -135,11 +135,7 @@ pub fn Skill::resolve(self : Skill, path : StringView) -> String? {
 ///|
 /// `a` and `b` with exactly one `/` between them, whichever slashes either
 /// already carries.
-///
-/// Paths are joined here rather than with the platform's separator: a skill
-/// root is a key in a [`Source`], and a key that reads the same on every system
-/// is the one a report can be compared against.
-pub fn join_path(a : StringView, b : StringView) -> String {
+fn join_path(a : StringView, b : StringView) -> String {
   let head = a.to_owned()
   let mut end = head.length()
   while end > 0 && (head[end - 1] == '/' || head[end - 1] == '\\') {
@@ -156,7 +152,7 @@ pub fn join_path(a : StringView, b : StringView) -> String {
 ///|
 /// The last segment of a path, which is the directory name the specification
 /// compares a skill's `name` against.
-pub fn base_name(path : StringView) -> String {
+fn base_name(path : StringView) -> String {
   let text = path.to_owned()
   let mut end = text.length()
   while end > 0 && (text[end - 1] == '/' || text[end - 1] == '\\') {

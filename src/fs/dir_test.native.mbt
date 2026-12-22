@@ -21,7 +21,7 @@ async fn Tree::close(self : Tree) -> Unit {
 
 ///|
 async fn Tree::write(self : Tree, path : String, text : String) -> Unit {
-  let full = @moonskill.join_path(self.root, path)
+  let full = join(self.root, path)
   if full.rev_find("/") is Some(index) {
     @aiofs.mkdir(full[:index], recursive=true, allow_exist=true)
   }
@@ -30,7 +30,7 @@ async fn Tree::write(self : Tree, path : String, text : String) -> Unit {
 
 ///|
 async fn Tree::dir(self : Tree, name : String) -> String {
-  let full = @moonskill.join_path(self.root, name)
+  let full = join(self.root, name)
   @aiofs.mkdir(full, recursive=true, allow_exist=true)
   full
 }
@@ -51,7 +51,7 @@ async test "a tree offers the directories that hold a document" {
   assert_eq(skills.length(), 2)
   assert_eq(skills[0].name, "alpha")
   assert_eq(skills[1].name, "beta")
-  assert_eq(skills[0].root, @moonskill.join_path(tree.root, "alpha"))
+  assert_eq(skills[0].root, join(tree.root, "alpha"))
 }
 
 ///|
@@ -61,7 +61,7 @@ async test "a skill on disk is read with its root set to its directory" {
   tree.write(
     "my-skill/SKILL.md", "---\nname: my-skill\ndescription: A test skill\n---\n# My Skill\n",
   )
-  let skill = @fs.load(@moonskill.join_path(tree.root, "my-skill"))
+  let skill = @fs.load(join(tree.root, "my-skill"))
   assert_eq(skill.name, "my-skill")
   assert_eq(skill.body, "# My Skill")
   assert_eq(@moonskill.validate(skill), [])
@@ -86,7 +86,7 @@ async test "the third tier is read off the same tree" {
 async test "a path with nothing at it is one fault" {
   let tree = Tree::new("missing")
   defer @async.protect_from_cancel(() => tree.close())
-  let absent = @moonskill.join_path(tree.root, "nowhere")
+  let absent = join(tree.root, "nowhere")
   assert_eq(@fs.check(absent), [@moonskill.MissingPath(absent)])
 }
 
@@ -95,7 +95,7 @@ async test "a file where a skill directory should be is one fault" {
   let tree = Tree::new("file")
   defer @async.protect_from_cancel(() => tree.close())
   tree.write("file.txt", "text")
-  let path = @moonskill.join_path(tree.root, "file.txt")
+  let path = join(tree.root, "file.txt")
   assert_eq(@fs.check(path), [@moonskill.NotADirectory(path)])
 }
 
@@ -112,7 +112,7 @@ async test "a document that does not parse is one fault" {
   let tree = Tree::new("broken")
   defer @async.protect_from_cancel(() => tree.close())
   tree.write("broken/SKILL.md", "# no frontmatter\n")
-  let path = @moonskill.join_path(tree.root, "broken")
+  let path = join(tree.root, "broken")
   let faults = @fs.check(path)
   assert_eq(faults.length(), 1)
   assert_eq(faults[0].kind(), "malformed")
@@ -129,7 +129,7 @@ async test "a document that parses is judged against its directory" {
   tree.write(
     "wrong-dir/SKILL.md", "---\nname: my-skill\ndescription: A test skill\n---\nBody\n",
   )
-  let path = @moonskill.join_path(tree.root, "wrong-dir")
+  let path = join(tree.root, "wrong-dir")
   assert_eq(@fs.check(path), [@moonskill.NameMismatch("wrong-dir", "my-skill")])
 }
 
@@ -140,7 +140,7 @@ async test "a skill that follows the specification has no faults, read from disk
   tree.write(
     "my-skill/SKILL.md", "---\nname: my-skill\ndescription: A test skill\nlicense: Apache-2.0\nmetadata:\n  author: moonbitstack\n---\n# My Skill\n",
   )
-  let path = @moonskill.join_path(tree.root, "my-skill")
+  let path = join(tree.root, "my-skill")
   assert_eq(@fs.check(path), [])
 }
 
@@ -157,4 +157,17 @@ async test "a directory with no document refuses to be loaded" {
     Err(_) => "<some other error>"
   }
   assert_eq(named, "NoDocument")
+}
+
+///|
+fn join(a : StringView, b : StringView) -> String {
+  let head = a.to_owned()
+  let mut end = head.length()
+  while end > 0 && (head[end - 1] == '/' || head[end - 1] == '\\') {
+    end = end - 1
+  }
+  if end == 0 {
+    return b.to_owned()
+  }
+  "\{head[:end]}/\{b}"
 }

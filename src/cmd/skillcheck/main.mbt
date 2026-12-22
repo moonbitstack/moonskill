@@ -225,8 +225,21 @@ fn directory_of(path : String) -> String {
 
 ///|
 fn is_document(path : String) -> Bool {
-  let name = @moonskill.base_name(path)
+  let name = base_name_of(path)
   name == "SKILL.md" || name == "skill.md"
+}
+
+///|
+fn base_name_of(path : String) -> String {
+  let mut end = path.length()
+  while end > 0 && (path[end - 1] == '/' || path[end - 1] == '\\') {
+    end = end - 1
+  }
+  let mut start = end
+  while start > 0 && path[start - 1] != '/' && path[start - 1] != '\\' {
+    start = start - 1
+  }
+  path[start:end].to_owned()
 }
 
 ///|

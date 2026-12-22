@@ -107,3 +107,29 @@ pub fn semver_order_antisymmetric(
   }
   cmp_ab == -cmp_ba
 }
+
+///|
+pub fn resource_budget_bounded(
+  got : Int32,
+  limit : Int32,
+) -> Bool where {
+  proof_require: got >= 0 && limit >= 0 && got <= 1048576 && limit <= 1048576,
+  proof_ensure: res => res == (got <= limit),
+} {
+  got <= limit
+}
+
+///|
+pub fn router_topk_bounded(
+  k : Int32,
+  corpus : Int32,
+) -> Int32 where {
+  proof_require: k >= 0 && corpus >= 0 && k <= 10000 && corpus <= 100000,
+  proof_ensure: res => res >= 0 && res <= k && res <= corpus,
+} {
+  if k < corpus {
+    k
+  } else {
+    corpus
+  }
+}

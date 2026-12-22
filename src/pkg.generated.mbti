@@ -7,15 +7,13 @@ import {
 }
 
 // Values
-pub fn base_name(StringView) -> String
-
 pub async fn discover(&Source) -> Array[Skill]
+
+pub fn extract_refs(StringView) -> Array[String]
 
 pub fn faults(StringView, root? : String, limits? : Limits) -> Array[Fault]
 
 pub fn is_valid_version(StringView) -> Bool
-
-pub fn join_path(StringView, StringView) -> String
 
 pub let limits : Limits
 
@@ -25,7 +23,11 @@ pub fn parse(StringView, root? : String) -> Skill raise Refused
 
 pub fn prompt(ArrayView[Skill]) -> String
 
+pub async fn read_resource(&Source, Skill, rel_path~ : StringView, max_bytes? : Int32) -> Bytes raise ResourceError
+
 pub fn validate(Skill, limits? : Limits) -> Array[Fault]
+
+pub async fn validate_bundle(&Source, Skill) -> Array[String]
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -44,6 +46,20 @@ pub fn Refused::output(Self, &Logger) -> Unit
 pub fn Refused::to_repr(Self) -> @debug.Repr
 pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror ResourceError {
+  OutsideRoot(String)
+  TooLarge(Int32, Int32)
+  NotFound(String)
+}
+pub fn ResourceError::equal(Self, Self) -> Bool
+pub fn ResourceError::message(Self) -> String
+pub fn ResourceError::not_equal(Self, Self) -> Bool
+pub fn ResourceError::output(Self, &Logger) -> Unit
+pub fn ResourceError::to_repr(Self) -> @debug.Repr
+pub fn ResourceError::to_string(Self) -> String
+pub impl Show for ResourceError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -100,7 +116,19 @@ pub fn Skill::location(Self) -> String
 pub fn Skill::metadata(Self) -> Map[String, String]?
 pub fn Skill::resolve(Self, StringView) -> String?
 pub fn Skill::summary(Self) -> String
+pub fn Skill::to_descriptor_json(Self) -> @json.Json
 pub fn Skill::to_repr(Self) -> @debug.Repr
+
+pub struct SkillRouter {
+  skills : Array[Skill]
+  tfs : Array[Map[String, Int32]]
+  lens : Array[Int32]
+  idf : Map[String, Double]
+  avg_len : Double
+}
+pub fn SkillRouter::length(Self) -> Int32
+pub fn SkillRouter::new(ArrayView[Skill]) -> Self
+pub fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, Skill) -> Double) -> Array[(Skill, Double)]
 
 // Type aliases
 

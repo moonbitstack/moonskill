@@ -44,27 +44,6 @@ test "a field of the wrong shape reads as absent" {
 }
 
 ///|
-/// Paths are joined for a report, not for a platform: the same root with a
-/// trailing slash, a backslash or neither produces one key.
-test "joining a path leaves exactly one separator, whatever the root carries" {
-  assert_eq(@moonskill.join_path("skills/a", "SKILL.md"), "skills/a/SKILL.md")
-  assert_eq(@moonskill.join_path("skills/a/", "SKILL.md"), "skills/a/SKILL.md")
-  assert_eq(@moonskill.join_path("skills/a\\", "SKILL.md"), "skills/a/SKILL.md")
-  assert_eq(@moonskill.join_path("", "SKILL.md"), "SKILL.md")
-  assert_eq(@moonskill.join_path("/", "SKILL.md"), "SKILL.md")
-}
-
-///|
-/// The directory name a skill is compared against is the last segment, and a
-/// trailing separator does not make it empty.
-test "the base name is the last segment, with or without a trailing slash" {
-  assert_eq(@moonskill.base_name("skills/pdf-tools"), "pdf-tools")
-  assert_eq(@moonskill.base_name("skills/pdf-tools/"), "pdf-tools")
-  assert_eq(@moonskill.base_name("skills\\pdf-tools\\"), "pdf-tools")
-  assert_eq(@moonskill.base_name("pdf-tools"), "pdf-tools")
-}
-
-///|
 /// `Debug` is what a test snapshot and a debugger print, so a skill is a value
 /// that has one, document included.
 test "a skill prints its fields, including the document it came from" {
