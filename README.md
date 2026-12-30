@@ -234,7 +234,7 @@ context can hold a skill to a tighter budget:
 ```mbt check
 test {
   let text = "---\nname: my-skill\ndescription: A description long enough to break.\n---\nBody\n"
-  let tight : @moonskill.Limits = { name: 64, description: 8, compatibility: 500 }
+  let tight : @moonskill.Limits = { ..@moonskill.limits, description: 8 }
   inspect(@moonskill.faults(text, root="my-skill", limits=tight).length(), content="1")
 }
 ```

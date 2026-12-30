@@ -33,13 +33,13 @@ def packages():
 
 
 def header_fields():
-    text = (SRC / "validate.mbt").read_text(encoding="utf-8")
+    text = (SRC / "spec" / "validate.mbt").read_text(encoding="utf-8")
     body = text.split("fn is_allowed_field", 1)[1]
     return len(re.findall(r'key\s*==\s*"([^"]+)"', body.split("\nfn ", 1)[0]))
 
 
 def fault_tags():
-    text = (SRC / "fault.mbt").read_text(encoding="utf-8")
+    text = (SRC / "spec" / "fault.mbt").read_text(encoding="utf-8")
     body = text.split("pub fn Fault::kind", 1)[1].split("\n}", 1)[0]
     return len(re.findall(r'=>\s*"[a-z-]+"', body))
 

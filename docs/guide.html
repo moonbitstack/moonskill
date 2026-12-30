@@ -256,7 +256,7 @@ pdf-tools/SKILL.md
     #|description: A description long enough to break.
     #|---
     #|Body
-  let tight : @moonskill.Limits = { name: 64, description: 8, compatibility: 500 }
+  let tight : @moonskill.Limits = { ..@moonskill.limits, description: 8 }
   let faults = @moonskill.faults(text, root="my-skill", limits=tight)
   assert_eq(faults.length(), 1)
   assert_eq(faults[0].kind(), "description-too-long")
