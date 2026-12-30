@@ -1,0 +1,37 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonskill/bridge"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonskill/spec",
+}
+
+// Values
+pub fn parse_skill_uri(StringView) -> SkillUri?
+
+pub async fn resolve_skill_uri(&@spec.Source, @spec.SkillCatalog, StringView, max_bytes? : Int32) -> (String, Bytes) raise @spec.ResourceError
+
+pub fn to_prompt_json(@spec.Skill) -> @json.Json
+
+pub fn to_resource_json(@spec.Skill) -> @json.Json
+
+pub fn to_resource_template_json(@spec.Skill) -> @json.Json
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum SkillUri {
+  Document(name~ : String, file~ : String)
+  Resource(name~ : String, rel_path~ : String)
+}
+pub fn SkillUri::equal(Self, Self) -> Bool
+pub fn SkillUri::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SkillUri::not_equal(Self, Self) -> Bool
+pub fn SkillUri::to_json(Self) -> @json.Json
+pub fn SkillUri::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

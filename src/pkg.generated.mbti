@@ -2,138 +2,157 @@
 package "moonbitstack/moonskill"
 
 import {
-  "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/moonglob/ignore",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonskill/bridge",
+  "moonbitstack/moonskill/eval",
+  "moonbitstack/moonskill/router",
+  "moonbitstack/moonskill/spec",
 }
 
 // Values
-pub async fn discover(&Source) -> Array[Skill]
+pub fn base_name(StringView) -> String
+
+pub let default_config : @router.RouterConfig
+
+pub fn default_ignore_matcher() -> @ignore.IgnoreMatcher
+
+pub fn detect_heading_jumps(StringView) -> Array[@spec.HeadingJump]
+
+pub async fn discover(&@spec.Source) -> Array[@spec.Skill]
+
+pub async fn discover_catalog(&@spec.Source, header_max_bytes? : Int32) -> @spec.SkillCatalog
+
+pub fn escape_xml(String) -> String
+
+pub fn estimate_tokens(StringView) -> Int32
+
+pub fn extract_fenced_tools(StringView) -> Array[String]
 
 pub fn extract_refs(StringView) -> Array[String]
 
-pub fn faults(StringView, root? : String, limits? : Limits) -> Array[Fault]
+pub fn extract_schemas(StringView) -> Array[@spec.SchemaBlock]
+
+pub fn extract_section(StringView, StringView) -> String?
+
+pub fn extract_sections(StringView) -> Array[@spec.SectionInfo]
+
+pub fn faults(StringView, root? : String, limits? : @spec.Limits) -> Array[@spec.Fault]
+
+pub fn header_prefix_end(BytesView, Int32) -> Int32?
 
 pub fn is_valid_version(StringView) -> Bool
 
-pub let limits : Limits
+pub fn join_path(StringView, StringView) -> String
 
-pub async fn load(&Source, root~ : String) -> Skill
+pub let limits : @spec.Limits
 
-pub fn parse(StringView, root? : String) -> Skill raise Refused
+pub fn limits_schema() -> @moonknob.KnobSchema
 
-pub fn prompt(ArrayView[Skill]) -> String
+pub async fn load(&@spec.Source, root~ : String) -> @spec.Skill
 
-pub async fn read_resource(&Source, Skill, rel_path~ : StringView, max_bytes? : Int32) -> Bytes raise ResourceError
+pub fn match_skills(ArrayView[@spec.Skill], StringView, top_k? : Int32, embedder? : &@router.SkillEmbedder, config? : @router.RouterConfig) -> Array[(@spec.Skill, Double)]
 
-pub fn validate(Skill, limits? : Limits) -> Array[Fault]
+pub fn parse(StringView, root? : String) -> @spec.Skill raise @spec.Refused
 
-pub async fn validate_bundle(&Source, Skill) -> Array[String]
+pub fn parse_manifest(Map[String, @json.Json]) -> @spec.PermissionManifest
+
+pub fn parse_meta(StringView, root? : String, document? : String) -> @spec.SkillMeta raise @spec.Refused
+
+pub fn parse_skill_uri(StringView) -> @bridge.SkillUri?
+
+pub fn prompt(ArrayView[@spec.Skill]) -> String
+
+pub fn prompt_meta(ArrayView[@spec.SkillMeta]) -> String
+
+pub async fn read_resource(&@spec.Source, @spec.Skill, rel_path~ : StringView, max_bytes? : Int32) -> Bytes raise @spec.ResourceError
+
+pub fn resolve_in_root(StringView, StringView) -> String?
+
+pub async fn resolve_skill_uri(&@spec.Source, @spec.SkillCatalog, StringView, max_bytes? : Int32) -> (String, Bytes) raise @spec.ResourceError
+
+pub fn skill_meta_tokens(@spec.Skill) -> Int32
+
+pub fn to_prompt_json(@spec.Skill) -> @json.Json
+
+pub fn to_resource_json(@spec.Skill) -> @json.Json
+
+pub fn to_resource_template_json(@spec.Skill) -> @json.Json
+
+pub fn tokenize(String) -> Array[String]
+
+pub fn tool_matches(StringView, StringView) -> Bool
+
+pub fn validate(@spec.Skill, limits? : @spec.Limits) -> Array[@spec.Fault]
+
+pub async fn validate_bundle(&@spec.Source, @spec.Skill) -> Array[String]
+
+pub fn validate_meta(@spec.SkillMeta, limits? : @spec.Limits) -> Array[@spec.Fault]
 
 // Errors
-#derive(Eq, @debug.Debug)
-pub(all) suberror Refused {
-  MissingFrontmatter
-  UnclosedFrontmatter
-  BadYaml(String)
-  NotAMapping
-  NotUtf8(Int32)
-  NoDocument
-}
-pub fn Refused::equal(Self, Self) -> Bool
-pub fn Refused::message(Self) -> String
-pub fn Refused::not_equal(Self, Self) -> Bool
-pub fn Refused::output(Self, &Logger) -> Unit
-pub fn Refused::to_repr(Self) -> @debug.Repr
-pub fn Refused::to_string(Self) -> String
-pub impl Show for Refused
-
-#derive(Eq, @debug.Debug)
-pub(all) suberror ResourceError {
-  OutsideRoot(String)
-  TooLarge(Int32, Int32)
-  NotFound(String)
-}
-pub fn ResourceError::equal(Self, Self) -> Bool
-pub fn ResourceError::message(Self) -> String
-pub fn ResourceError::not_equal(Self, Self) -> Bool
-pub fn ResourceError::output(Self, &Logger) -> Unit
-pub fn ResourceError::to_repr(Self) -> @debug.Repr
-pub fn ResourceError::to_string(Self) -> String
-pub impl Show for ResourceError
 
 // Types and methods
-#derive(Eq, @debug.Debug)
-pub(all) enum Fault {
-  UnexpectedFields(Array[String])
-  MissingName
-  NameEmpty
-  NameTooLong(String, Int32, Int32)
-  NameNotLowercase(String)
-  NameEdgeHyphen
-  NameDoubleHyphen
-  NameBadCharacter(String)
-  NameMismatch(String, String)
-  MissingDescription
-  DescriptionEmpty
-  DescriptionTooLong(Int32, Int32)
-  CompatibilityNotText
-  CompatibilityTooLong(Int32, Int32)
-  Malformed(Refused)
-  MissingPath(String)
-  NotADirectory(String)
-  MissingDocument
-}
-pub fn Fault::equal(Self, Self) -> Bool
-pub fn Fault::kind(Self) -> String
-pub fn Fault::message(Self) -> String
-pub fn Fault::not_equal(Self, Self) -> Bool
-pub fn Fault::output(Self, &Logger) -> Unit
-pub fn Fault::to_repr(Self) -> @debug.Repr
-pub fn Fault::to_string(Self) -> String
-pub impl Show for Fault
-
-#derive(@debug.Debug)
-pub(all) struct Limits {
-  name : Int32
-  description : Int32
-  compatibility : Int32
-}
-pub fn Limits::to_repr(Self) -> @debug.Repr
-
-#derive(@debug.Debug)
-pub(all) struct Skill {
-  name : String
-  description : String
-  body : String
-  meta : Map[String, @json.Json]
-  root : String
-  document : String
-}
-pub fn Skill::allowed_tools(Self) -> String?
-pub fn Skill::compatibility(Self) -> String?
-pub fn Skill::license(Self) -> String?
-pub fn Skill::location(Self) -> String
-pub fn Skill::metadata(Self) -> Map[String, String]?
-pub fn Skill::resolve(Self, StringView) -> String?
-pub fn Skill::summary(Self) -> String
-pub fn Skill::to_descriptor_json(Self) -> @json.Json
-pub fn Skill::to_repr(Self) -> @debug.Repr
-
-pub struct SkillRouter {
-  skills : Array[Skill]
-  tfs : Array[Map[String, Int32]]
-  lens : Array[Int32]
-  idf : Map[String, Double]
-  avg_len : Double
-}
-pub fn SkillRouter::length(Self) -> Int32
-pub fn SkillRouter::new(ArrayView[Skill]) -> Self
-pub fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, Skill) -> Double) -> Array[(Skill, Double)]
 
 // Type aliases
+pub using @eval {type CassetteCase}
+
+pub using @eval {type CassetteReport}
+
+pub using @eval {type CassetteResult}
+
+pub using @spec {type CatalogStats}
+
+pub using @spec {type Decision}
+
+pub using @spec {type Fault}
+
+pub using @spec {type FsMode}
+
+pub using @spec {type HeadingJump}
+
+pub using @spec {type LazySkill}
+
+pub using @spec {type Limits}
+
+pub using @eval {type LintIssue}
+
+pub using @eval {type LintSeverity}
+
+pub using @spec {type MemSource}
+
+pub using @spec {type PermissionManifest}
+
+pub using @spec {type Refused}
+
+pub using @spec {type ResourceError}
+
+pub using @router {type RouterConfig}
+
+pub using @spec {type SchemaBlock}
+
+pub using @spec {type SectionInfo}
+
+pub using @spec {type Skill}
+
+pub using @eval {type SkillCassette}
+
+pub using @spec {type SkillCatalog}
+
+pub using @eval {type SkillHarness}
+
+pub using @spec {type SkillMeta}
+
+pub using @router {type SkillRouter}
+
+pub using @bridge {type SkillUri}
+
+pub using @eval {type SkillValidator}
+
+pub using @spec {type VfsSource}
+
+pub using @router {trait SkillEmbedder}
+
+pub using @spec {trait Source}
 
 // Traits
-pub(open) trait Source {
-  async fn list(Self) -> Array[String]
-  async fn read(Self, String) -> Bytes
-}

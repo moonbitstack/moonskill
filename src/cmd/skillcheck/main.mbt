@@ -2,14 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The three questions a shell asks about a skill directory.
-///
-/// `validate` is the one a repository's CI step runs: one line per directory, a
-/// non-zero exit when anything failed. `read-properties` prints the header as
-/// JSON for a program that wants the fields rather than the verdict, and
-/// `to-prompt` prints the tier-1 block for a set of skills. Without a
-/// subcommand every argument is a directory to validate, which is the form the
-/// command had before the other two existed.
+/// CLI entrypoint for `skillcheck`: validate, lint, read-properties, to-prompt.
 async fn main {
   let args = @env.args()
   let command = if args.length() > 1 { args[1] } else { "" }
@@ -25,39 +18,99 @@ async fn main {
 }
 
 ///|
-/// Judge each directory, printing one line for each and the faults under the
-/// ones that failed.
+struct Flags {
+  json : Bool
+  strict : Bool
+  lint : Bool
+  paths : Array[String]
+}
+
+///|
+fn parse_flags(args : ArrayView[String]) -> Flags {
+  let mut json = false
+  let mut strict = false
+  let mut lint = false
+  let paths : Array[String] = []
+  for arg in args {
+    if arg == "--json" {
+      json = true
+    } else if arg == "--strict" {
+      strict = true
+    } else if arg == "--lint" {
+      lint = true
+    } else if arg == "--help" || arg == "-h" {
+      print_usage()
+    } else {
+      paths.push(arg)
+    }
+  }
+  { json, strict, lint, paths, }
+}
+
+///|
 async fn check_command(targets : ArrayView[String]) -> Unit {
-  let (json, paths) = parse_flags(targets)
-  if paths.length() == 0 {
+  let flags = parse_flags(targets)
+  if flags.paths.length() == 0 {
     print_usage()
     return
   }
   let mut failed = 0
-  for target in paths {
+  let loaded : Array[@moonskill.Skill] = []
+  for target in flags.paths {
     let path = directory_of(target)
     let faults = @fs.check(path)
     let valid = faults.length() == 0
-    if json {
+    if flags.json {
       println(@moonjson.dumps(verdict_json(path, valid, faults)))
     } else {
       print_human(path, valid, faults)
     }
     if !valid {
       failed = failed + 1
+    } else if flags.lint {
+      match (Ok(@fs.load(path)) catch { e => Err(e) }) {
+        Ok(skill) => loaded.push(skill)
+        Err(_) => ()
+      }
+    }
+  }
+  if flags.lint && loaded.length() > 0 {
+    let validator = @moonskill.SkillValidator::new()
+    let issues = validator.lint_workspace(loaded)
+    for issue in issues {
+      let sev = match issue.severity {
+        Error => "error"
+        Warning => "warn"
+      }
+      if flags.json {
+        println(
+          @moonjson.dumps(
+            Json::object(
+              Map([
+                ("severity", Json(sev)),
+                ("code", Json(issue.code)),
+                ("skill", Json(issue.skill)),
+                ("message", Json(issue.message)),
+              ]),
+            ),
+          ),
+        )
+      } else {
+        println("[\{sev}] \{issue.skill}: \{issue.code}: \{issue.message}")
+      }
+      if issue.severity is Error || flags.strict {
+        failed = failed + 1
+      }
     }
   }
   if failed > 0 {
-    fail("\{failed} of \{paths.length()} skill directories did not pass")
+    fail(
+      "\{failed} check(s) failed across \{flags.paths.length()} skill directories",
+    )
   }
 }
 
 ///|
-/// The header of each skill as JSON, one object per line.
-///
-/// A document that cannot be read at all is reported under the directory and
-/// makes the run fail; a document that reads but is missing a required field
-/// still prints, because what the header says is what was asked for.
 async fn properties_command(targets : ArrayView[String]) -> Unit {
   if targets.length() == 0 {
     print_usage()
@@ -81,16 +134,12 @@ async fn properties_command(targets : ArrayView[String]) -> Unit {
 }
 
 ///|
-/// The tier-1 block for the directories, in the order they were given.
-///
-/// Nothing is printed when a directory cannot be read: a block missing a skill
-/// is a block that tells a model a tool does not exist.
 async fn prompt_command(targets : ArrayView[String]) -> Unit {
   if targets.length() == 0 {
     print_usage()
     return
   }
-  let skills = []
+  let skills : Array[@moonskill.Skill] = []
   let mut failed = 0
   for target in targets {
     let path = directory_of(target)
@@ -110,23 +159,6 @@ async fn prompt_command(targets : ArrayView[String]) -> Unit {
 }
 
 ///|
-/// The flags a check takes, and the paths among the arguments.
-fn parse_flags(args : ArrayView[String]) -> (Bool, Array[String]) {
-  let mut json = false
-  let paths = []
-  for arg in args {
-    if arg == "--json" {
-      json = true
-    } else if arg == "--help" || arg == "-h" {
-      print_usage()
-    } else {
-      paths.push(arg)
-    }
-  }
-  (json, paths)
-}
-
-///|
 fn print_human(
   path : String,
   valid : Bool,
@@ -143,14 +175,12 @@ fn print_human(
 }
 
 ///|
-/// One verdict as a program reads it: the path, whether it passed, and the
-/// faults with their tags and their sentences.
 fn verdict_json(
   path : String,
   valid : Bool,
   faults : Array[@moonskill.Fault],
 ) -> Json {
-  let reported = []
+  let reported : Array[Json] = []
   for fault in faults {
     reported.push(
       Json::object(
@@ -168,8 +198,6 @@ fn verdict_json(
 }
 
 ///|
-/// The fields the specification defines, with the optional ones present only
-/// when the document has them.
 fn properties_json(skill : @moonskill.Skill) -> Json {
   let fields : Map[String, Json] = Map([
     ("name", Json(skill.name)),
@@ -196,25 +224,15 @@ fn properties_json(skill : @moonskill.Skill) -> Json {
 
 ///|
 fn print_usage() -> Unit {
-  println("usage: moonskill <skill-directory>... [--json]")
-  println("       moonskill validate <skill-directory>... [--json]")
+  println("usage: moonskill <skill-directory>... [--json] [--lint] [--strict]")
+  println(
+    "       moonskill validate <skill-directory>... [--json] [--lint] [--strict]",
+  )
   println("       moonskill read-properties <skill-directory>...")
   println("       moonskill to-prompt <skill-directory>...")
-  println("")
-  println("  validate         Judge each directory against the Agent Skills")
-  println(
-    "                   specification: one line each, a non-zero exit when",
-  )
-  println("                   anything failed. --json prints one object per")
-  println("                   directory for a program to read.")
-  println("  read-properties  Print the frontmatter of each skill as JSON.")
-  println("  to-prompt        Print the <available_skills> block they offer.")
-  println("")
-  println("  A path to a SKILL.md names the directory that holds it.")
 }
 
 ///|
-/// The directory a skill is in, given either the directory or its document.
 fn directory_of(path : String) -> String {
   if is_document(path) {
     parent_of(path)

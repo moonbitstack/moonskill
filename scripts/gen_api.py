@@ -27,7 +27,7 @@ SKIP = {"examples", "cmd", "snippet_probe", "snippet_check"}
 
 TYPE_KINDS = ("struct", "enum", "suberror", "trait")
 DECL = re.compile(
-    r"^(?P<attrs>#\[?[a-z_]+.*)?\s*(?:(?P<vis>pub(?:\([a-z]+\))?)\s+)?(?P<kw>async\s+fn|fn|let|struct|enum|suberror|trait|impl|typealias|type)\b(?P<rest>.*)$"
+    r"^(?P<attrs>#\[?[a-z_]+.*)?\s*(?:(?P<vis>pub(?:\([a-z]+\))?)\s+)?(?P<kw>async\s+fn|fn|let|struct|enum|suberror|trait|impl|typealias|type|using)\b(?P<rest>.*)$"
 )
 
 
@@ -235,6 +235,16 @@ def classify(block):
         return None
     kw = m.group("kw").split()[-1]
     rest = m.group("rest").strip()
+    if kw == "using":
+        found = re.search(r"\{\s*(?:type|trait)\s+([A-Za-z_]\w*)", rest)
+        name = found.group(1) if found else rest.split()[0]
+        return {
+            "kind": "let",
+            "name": name,
+            "head": text,
+            "head_index": head_index,
+            "block": block,
+        }
     if kw in ("fn", "let"):
         found = re.match(r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)", rest)
         name = found.group(1) if found else ""

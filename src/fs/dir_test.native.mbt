@@ -87,7 +87,7 @@ async test "a path with nothing at it is one fault" {
   let tree = Tree::new("missing")
   defer @async.protect_from_cancel(() => tree.close())
   let absent = join(tree.root, "nowhere")
-  assert_eq(@fs.check(absent), [@moonskill.MissingPath(absent)])
+  assert_eq(@fs.check(absent), [@moonskill.Fault::MissingPath(absent)])
 }
 
 ///|
@@ -96,7 +96,7 @@ async test "a file where a skill directory should be is one fault" {
   defer @async.protect_from_cancel(() => tree.close())
   tree.write("file.txt", "text")
   let path = join(tree.root, "file.txt")
-  assert_eq(@fs.check(path), [@moonskill.NotADirectory(path)])
+  assert_eq(@fs.check(path), [@moonskill.Fault::NotADirectory(path)])
 }
 
 ///|
@@ -104,7 +104,7 @@ async test "a directory with no document is one fault" {
   let tree = Tree::new("nodoc")
   defer @async.protect_from_cancel(() => tree.close())
   let path = tree.dir("empty")
-  assert_eq(@fs.check(path), [@moonskill.MissingDocument])
+  assert_eq(@fs.check(path), [@moonskill.Fault::MissingDocument])
 }
 
 ///|
@@ -130,7 +130,9 @@ async test "a document that parses is judged against its directory" {
     "wrong-dir/SKILL.md", "---\nname: my-skill\ndescription: A test skill\n---\nBody\n",
   )
   let path = join(tree.root, "wrong-dir")
-  assert_eq(@fs.check(path), [@moonskill.NameMismatch("wrong-dir", "my-skill")])
+  assert_eq(@fs.check(path), [
+    @moonskill.Fault::NameMismatch("wrong-dir", "my-skill"),
+  ])
 }
 
 ///|
@@ -153,7 +155,7 @@ async test "a directory with no document refuses to be loaded" {
   let path = tree.dir("nothing-here")
   let named = match (Ok(@fs.load(path)) catch { e => Err(e) }) {
     Ok(_) => "<loaded>"
-    Err(@moonskill.NoDocument) => "NoDocument"
+    Err(@moonskill.Refused::NoDocument) => "NoDocument"
     Err(_) => "<some other error>"
   }
   assert_eq(named, "NoDocument")

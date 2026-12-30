@@ -38,7 +38,7 @@
   <div class="docline">
     <span class="ref"><img src="assets/logo.svg" alt="" width="15" height="15" style="vertical-align:-2.5px;margin-right:6px">moonbitstack</span>
     <span>appendix</span>
-    <span>67 public items</span>
+    <span>348 public items</span>
     <span class="right">
       <span>ap&ndash;04</span>
       <a href="https://github.com/moonbitstack/moonskill">github</a>
@@ -58,13 +58,76 @@
     <p class="lede">The document: what a SKILL.md may say, how it is judged, and how a client reads the three tiers.</p>
 <h3 class="api-group">Values</h3>
 <div class="api-list">
+<div class="api-item" id="base-name">
+<div class="api-head">
+<code class="api-name">base_name</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn base_name(StringView) -&gt; String</pre>
+<div class="api-doc"><p>Last segment of a path.</p></div>
+</div>
+<div class="api-item" id="default-config">
+<div class="api-head">
+<code class="api-name">default_config</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">let default_config : @router.RouterConfig</pre>
+</div>
+<div class="api-item" id="default-ignore-matcher">
+<div class="api-head">
+<code class="api-name">default_ignore_matcher</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn default_ignore_matcher() -&gt; @ignore.IgnoreMatcher</pre>
+<div class="api-doc"><p>Default ignore rules for repository skill trees.</p></div>
+</div>
+<div class="api-item" id="detect-heading-jumps">
+<div class="api-head">
+<code class="api-name">detect_heading_jumps</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn detect_heading_jumps(StringView) -&gt; Array[@spec.HeadingJump]</pre>
+<div class="api-doc"><p>Detect heading level skips (e.g., jumping from H1 directly to H3).</p></div>
+</div>
 <div class="api-item" id="discover">
 <div class="api-head">
 <code class="api-name">discover</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn discover(&amp;Source) -&gt; Array[Skill]</pre>
-<div class="api-doc"><p>Every skill a source offers, read and parsed.</p><p>A source that lists a directory with no document is a broken source, not an empty one, so <code>discover</code> refuses rather than skipping it: silently offering a model a skill it cannot open is how an agent comes to invent a tool it does not have.</p></div>
+<pre class="api-sig">async fn discover(&amp;@spec.Source) -&gt; Array[@spec.Skill]</pre>
+<div class="api-doc"><p>Discover and eagerly parse every skill offered by <code>source</code>.</p></div>
+</div>
+<div class="api-item" id="discover-catalog">
+<div class="api-head">
+<code class="api-name">discover_catalog</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn discover_catalog(&amp;@spec.Source, header_max_bytes? : Int32) -&gt; @spec.SkillCatalog</pre>
+<div class="api-doc"><p>Discover skills lazily: decode only the frontmatter prefix of each skill document up to <code>header_max_bytes</code> (default 4096 bytes).</p></div>
+</div>
+<div class="api-item" id="escape-xml">
+<div class="api-head">
+<code class="api-name">escape_xml</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn escape_xml(String) -&gt; String</pre>
+<div class="api-doc"><p>Escape XML special characters to neutralize prompt-injection breakouts.</p></div>
+</div>
+<div class="api-item" id="estimate-tokens">
+<div class="api-head">
+<code class="api-name">estimate_tokens</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn estimate_tokens(StringView) -&gt; Int32</pre>
+<div class="api-doc"><p>Estimate tier-1 token cost for a skill summary (conservative ~4 chars/token).</p></div>
+</div>
+<div class="api-item" id="extract-fenced-tools">
+<div class="api-head">
+<code class="api-name">extract_fenced_tools</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_fenced_tools(StringView) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Detect shell/tool invocations referenced inside fenced code blocks for static cross-checking against <code>PermissionManifest.allowed_tools</code>.</p></div>
 </div>
 <div class="api-item" id="extract-refs">
 <div class="api-head">
@@ -72,15 +135,47 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn extract_refs(StringView) -&gt; Array[String]</pre>
-<div class="api-doc"><p>Extract relative Markdown link targets pointing at bundled skill folders (<code>references/</code>, <code>scripts/</code>, or <code>assets/</code>). External URLs and anchors are ignored.</p></div>
+<div class="api-doc"><p>Extract relative Markdown/image link targets pointing at bundled skill folders (<code>references/</code>, <code>scripts/</code>, <code>assets/</code>) or escaping via <code>../</code>.</p><p>Powered by <code>@moonmd</code> AST so pseudo-links inside fenced code blocks or inline code spans are never misreported as broken references.</p></div>
+</div>
+<div class="api-item" id="extract-schemas">
+<div class="api-head">
+<code class="api-name">extract_schemas</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_schemas(StringView) -&gt; Array[@spec.SchemaBlock]</pre>
+<div class="api-doc"><p>Extract embedded JSON/YAML/TOML schema code blocks from the Markdown AST.</p></div>
+</div>
+<div class="api-item" id="extract-section">
+<div class="api-head">
+<code class="api-name">extract_section</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_section(StringView, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Look up a section by heading title or slug (case-insensitive).</p></div>
+</div>
+<div class="api-item" id="extract-sections">
+<div class="api-head">
+<code class="api-name">extract_sections</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_sections(StringView) -&gt; Array[@spec.SectionInfo]</pre>
+<div class="api-doc"><p>Extract structured sections from a Markdown body using <code>@moonmd</code> AST.</p></div>
 </div>
 <div class="api-item" id="faults">
 <div class="api-head">
 <code class="api-name">faults</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">fn faults(StringView, root? : String, limits? : Limits) -&gt; Array[Fault]</pre>
-<div class="api-doc"><p>Every fault in a document, from the fence to the last rule.</p><p>This is the call a validator makes: a document that does not parse is one fault of kind <code>malformed</code>, and the rest of the list is whatever <code>validate</code> finds in the fields. It is the whole check of a <code>SKILL.md</code> in one function, which is what a command line and a test both want.</p></div>
+<pre class="api-sig">fn faults(StringView, root? : String, limits? : @spec.Limits) -&gt; Array[@spec.Fault]</pre>
+<div class="api-doc"><p>Parse and validate a <code>SKILL.md</code> document in one call.</p></div>
+</div>
+<div class="api-item" id="header-prefix-end">
+<div class="api-head">
+<code class="api-name">header_prefix_end</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn header_prefix_end(BytesView, Int32) -&gt; Int32?</pre>
+<div class="api-doc"><p>Return the byte length of the prefix containing the opening and closing <code>---</code> frontmatter fences, or <code>None</code> if unclosed within <code>text</code>.</p></div>
 </div>
 <div class="api-item" id="is-valid-version">
 <div class="api-head">
@@ -88,389 +183,895 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn is_valid_version(StringView) -&gt; Bool</pre>
-<div class="api-doc"><p>Whether <code>s</code> is a valid semantic version string according to <code>moonsver</code>.</p></div>
+<div class="api-doc"><p>Whether <code>s</code> is a valid semantic version string according to <code>@moonsver</code>.</p></div>
+</div>
+<div class="api-item" id="join-path">
+<div class="api-head">
+<code class="api-name">join_path</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn join_path(StringView, StringView) -&gt; String</pre>
+<div class="api-doc"><p>Join <code>a</code> and <code>b</code> with a single <code>/</code> separator.</p></div>
 </div>
 <div class="api-item" id="limits">
 <div class="api-head">
 <code class="api-name">limits</code>
 <span class="api-kind">value</span>
 </div>
-<pre class="api-sig">let limits : Limits</pre>
-<div class="api-doc"><p>The limits of the Agent Skills specification.</p></div>
+<pre class="api-sig">let limits : @spec.Limits</pre>
+<div class="api-doc"><p>Default limits matching the Agent Skills specification.</p></div>
+</div>
+<div class="api-item" id="limits-schema">
+<div class="api-head">
+<code class="api-name">limits_schema</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn limits_schema() -&gt; @moonknob.KnobSchema</pre>
+<div class="api-doc"><p>Schema metadata describing <code>Limits</code> knobs for docs/env generation.</p></div>
 </div>
 <div class="api-item" id="load">
 <div class="api-head">
 <code class="api-name">load</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn load(&amp;Source, root~ : String) -&gt; Skill</pre>
+<pre class="api-sig">async fn load(&amp;@spec.Source, root~ : String) -&gt; @spec.Skill</pre>
 <div class="api-doc"><p>One skill from a directory.</p><p>Raises when the directory holds no document, or when the document is not readable as one: a caller that wants to carry on past a broken skill uses <code>check</code>, which reports the same trouble as a fault.</p></div>
+</div>
+<div class="api-item" id="match-skills">
+<div class="api-head">
+<code class="api-name">match_skills</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn match_skills(ArrayView[@spec.Skill], StringView, top_k? : Int32, embedder? : &amp;@router.SkillEmbedder, config? : @router.RouterConfig) -&gt; Array[(@spec.Skill, Double)]</pre>
+<div class="api-doc"><p>Convenience entry point ranking <code>skills</code> for <code>query</code>.</p></div>
 </div>
 <div class="api-item" id="parse">
 <div class="api-head">
 <code class="api-name">parse</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">fn parse(StringView, root? : String) -&gt; Skill raise Refused</pre>
-<div class="api-doc"><p>Read a skill document.</p><p>The document opens with a <code>---</code> fence, then YAML, then a closing <code>---</code>, then the Markdown body. The YAML is read as StrictYAML, the dialect the specification was written against: every scalar is text, so <code>name: 42</code> is the name forty-two rather than a number, and a frontmatter that means something other than what it looks like is refused instead of guessed.</p><p><code>root</code> is the directory the document came from. <code>validate</code> compares the directory name with the skill name, and <code>Skill::location</code> needs it to name the document; leave it out when the text has no directory yet.</p><p>Reading is lenient about the fields themselves: a document with no <code>name</code> still parses, and <code>validate</code> says what is wrong with it. Only a document that is not a skill document at all is refused.</p></div>
+<pre class="api-sig">fn parse(StringView, root? : String) -&gt; @spec.Skill raise @spec.Refused</pre>
+<div class="api-doc"><p>Read a full skill document (frontmatter + Markdown body).</p></div>
+</div>
+<div class="api-item" id="parse-manifest">
+<div class="api-head">
+<code class="api-name">parse_manifest</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_manifest(Map[String, @json.Json]) -&gt; @spec.PermissionManifest</pre>
+<div class="api-doc"><p>Parse a <code>PermissionManifest</code> from a skill frontmatter mapping.</p><p>Reads: - <code>allowed-tools</code>: space- or comma-separated patterns (spec field) - <code>metadata.fs-read</code> / <code>metadata.fs-write</code> / <code>metadata.net-allow</code> / <code>metadata.exec-allow</code> / <code>metadata.deny</code>: comma- or space-separated lists</p></div>
+</div>
+<div class="api-item" id="parse-meta">
+<div class="api-head">
+<code class="api-name">parse_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_meta(StringView, root? : String, document? : String) -&gt; @spec.SkillMeta raise @spec.Refused</pre>
+<div class="api-doc"><p>Parse only the tier-1 frontmatter metadata without copying or trimming the Markdown body. Used by lazy catalog discovery.</p></div>
+</div>
+<div class="api-item" id="parse-skill-uri">
+<div class="api-head">
+<code class="api-name">parse_skill_uri</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_skill_uri(StringView) -&gt; @bridge.SkillUri?</pre>
+<div class="api-doc"><p>Parse a <code>skill://</code> URI into a typed <code>SkillUri</code>.</p><p>Rejects URIs with empty skill names, missing segments, or unknown schemes. Note that path-traversal defense for <code>Resource.rel_path</code> is enforced by <code>resolve_skill_uri</code> via <code>@moonglob.jail_resolve</code>.</p></div>
 </div>
 <div class="api-item" id="prompt">
 <div class="api-head">
 <code class="api-name">prompt</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">fn prompt(ArrayView[Skill]) -&gt; String</pre>
-<div class="api-doc"><p>The block a client puts in a system prompt so a model knows which skills exist, without putting their bodies in the context.</p><p>This is the first tier of the specification&#x27;s progressive disclosure: one entry per skill, the name and the description, and where the document is so the model can ask for the rest. A skill with an empty description still gets an entry — a model that cannot see the name cannot choose the skill, and the description is what <code>validate</code> reports.</p></div>
+<pre class="api-sig">fn prompt(ArrayView[@spec.Skill]) -&gt; String</pre>
+<div class="api-doc"><p>Render the tier-1 <code>&lt;available_skills&gt;</code> XML prompt block for full skills.</p></div>
+</div>
+<div class="api-item" id="prompt-meta">
+<div class="api-head">
+<code class="api-name">prompt_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn prompt_meta(ArrayView[@spec.SkillMeta]) -&gt; String</pre>
+<div class="api-doc"><p>Render the tier-1 <code>&lt;available_skills&gt;</code> XML prompt block from lightweight <code>SkillMeta</code> headers without touching any Markdown body.</p></div>
 </div>
 <div class="api-item" id="read-resource">
 <div class="api-head">
 <code class="api-name">read_resource</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn read_resource(&amp;Source, Skill, rel_path~ : StringView, max_bytes? : Int32) -&gt; Bytes raise ResourceError</pre>
-<div class="api-doc"><p>Read a tier-3 resource inside <code>skill</code> through <code>source</code>, enforcing root sandboxing via <code>Skill::resolve</code> and a maximum byte budget.</p></div>
+<pre class="api-sig">async fn read_resource(&amp;@spec.Source, @spec.Skill, rel_path~ : StringView, max_bytes? : Int32) -&gt; Bytes raise @spec.ResourceError</pre>
+<div class="api-doc"><p>Read a tier-3 resource inside <code>skill</code> through <code>source</code>, enforcing root sandboxing via <code>Skill::resolve</code> (<code>@moonglob.jail_resolve</code>) and a byte budget.</p></div>
+</div>
+<div class="api-item" id="resolve-in-root">
+<div class="api-head">
+<code class="api-name">resolve_in_root</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn resolve_in_root(StringView, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Resolve a relative resource path inside <code>root</code> with <code>@moonglob</code> jail checks.</p></div>
+</div>
+<div class="api-item" id="resolve-skill-uri">
+<div class="api-head">
+<code class="api-name">resolve_skill_uri</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn resolve_skill_uri(&amp;@spec.Source, @spec.SkillCatalog, StringView, max_bytes? : Int32) -&gt; (String, Bytes) raise @spec.ResourceError</pre>
+<div class="api-doc"><p>Resolve a <code>skill://</code> URI against <code>catalog</code> and <code>source</code>.</p><p>Primary document URIs hydrate tier 2 via <code>catalog.activate</code>; resource URIs enforce <code>@moonglob</code> jail sandboxing and <code>max_bytes</code> limits.</p></div>
+</div>
+<div class="api-item" id="skill-meta-tokens">
+<div class="api-head">
+<code class="api-name">skill_meta_tokens</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn skill_meta_tokens(@spec.Skill) -&gt; Int32</pre>
+<div class="api-doc"><p>Estimate the tier-1 prompt token cost of a skill entry.</p></div>
+</div>
+<div class="api-item" id="to-prompt-json">
+<div class="api-head">
+<code class="api-name">to_prompt_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_prompt_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into a standard MCP <code>Prompt</code> JSON descriptor.</p></div>
+</div>
+<div class="api-item" id="to-resource-json">
+<div class="api-head">
+<code class="api-name">to_resource_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_resource_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into a standard MCP <code>Resource</code> JSON descriptor.</p></div>
+</div>
+<div class="api-item" id="to-resource-template-json">
+<div class="api-head">
+<code class="api-name">to_resource_template_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_resource_template_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into an RFC 6570 MCP <code>ResourceTemplate</code> JSON descriptor matching <code>skill://{name}/resources/{+path}</code>.</p></div>
+</div>
+<div class="api-item" id="tokenize">
+<div class="api-head">
+<code class="api-name">tokenize</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn tokenize(String) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Tokenize text into lowercase Unicode alphanumeric tokens.</p></div>
+</div>
+<div class="api-item" id="tool-matches">
+<div class="api-head">
+<code class="api-name">tool_matches</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn tool_matches(StringView, StringView) -&gt; Bool</pre>
+<div class="api-doc"><p>Match a tool pattern such as <code>Read</code>, <code>Bash(git:*)</code>, <code>Bash(git status)</code>, or <code>mcp://github/*</code> against a concrete tool request.</p></div>
 </div>
 <div class="api-item" id="validate">
 <div class="api-head">
 <code class="api-name">validate</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">fn validate(Skill, limits? : Limits) -&gt; Array[Fault]</pre>
-<div class="api-doc"><p>Every rule the specification states about the frontmatter, judged against the skill&#x27;s own text.</p><p>The list is empty when the skill is valid. It is not a refusal: a validator reports all the faults at once, because a person fixing a document wants the whole list rather than the first line.</p><p>Two things are deliberately not faults. The body length and the token budget are recommendations — the specification asks for a <code>SKILL.md</code> under five hundred lines and says nothing breaks when it is longer — and an unknown key under <code>metadata</code> is the caller&#x27;s business, since the specification reserves that mapping for clients.</p></div>
+<pre class="api-sig">fn validate(@spec.Skill, limits? : @spec.Limits) -&gt; Array[@spec.Fault]</pre>
+<div class="api-doc"><p>Validate a full <code>Skill</code> against specification rules and limits.</p></div>
 </div>
 <div class="api-item" id="validate-bundle">
 <div class="api-head">
 <code class="api-name">validate_bundle</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn validate_bundle(&amp;Source, Skill) -&gt; Array[String]</pre>
-<div class="api-doc"><p>Verify every bundled resource link in <code>skill.body</code> resolves inside the skill root and exists in <code>source</code>. Returns a list of missing or escaping reference strings; empty means the bundle is complete.</p></div>
+<pre class="api-sig">async fn validate_bundle(&amp;@spec.Source, @spec.Skill) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Verify every bundled resource link in <code>skill.body</code> (extracted via <code>@moonmd</code> AST so fenced code examples are ignored) resolves inside the skill root and exists in <code>source</code>.</p></div>
 </div>
-</div>
-<h3 class="api-group">Errors</h3>
-<div class="api-type" id="refused">
+<div class="api-item" id="validate-meta">
 <div class="api-head">
-<code class="api-name">Refused</code>
-<span class="api-kind">error</span>
-</div>
-<pre class="api-sig">pub(all) suberror Refused</pre>
-<div class="api-doc"><p>Why a skill document was refused before it could become a <code>Skill</code>.</p><p>A refusal is about the shape of the document — no frontmatter, YAML that does not read, bytes that are not UTF-8. Whether the fields inside are allowed is <code>validate</code>&#x27;s question, and it answers with a list rather than a refusal so one run reports every fault.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>MissingFrontmatter</code></td><td>&mdash;</td><td>The text does not open with the <code>---</code> fence.</td></tr><tr><td><code>UnclosedFrontmatter</code></td><td>&mdash;</td><td>The opening fence has no closing <code>---</code>.</td></tr><tr><td><code>BadYaml</code></td><td>String</td><td>The frontmatter is not YAML the strict reader accepts. The text is the reader&#x27;s complaint, which begins with the line and column.</td></tr><tr><td><code>NotAMapping</code></td><td>&mdash;</td><td>The frontmatter is YAML, but not a mapping.</td></tr><tr><td><code>NotUtf8</code></td><td>Int32</td><td>The bytes are not UTF-8; the offset is where decoding stopped.</td></tr><tr><td><code>NoDocument</code></td><td>&mdash;</td><td>A skill directory offered neither <code>SKILL.md</code> nor <code>skill.md</code>.</td></tr></tbody></table>
-</div>
-<div class="api-list api-methods">
-<div class="api-item" id="refused-equal">
-<div class="api-head">
-<code class="api-name">Refused::equal</code>
+<code class="api-name">validate_meta</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">fn Refused::equal(Self, Self) -&gt; Bool</pre>
+<pre class="api-sig">fn validate_meta(@spec.SkillMeta, limits? : @spec.Limits) -&gt; Array[@spec.Fault]</pre>
+<div class="api-doc"><p>Validate a lightweight tier-1 <code>SkillMeta</code> without needing the body.</p></div>
 </div>
-<div class="api-item" id="refused-message">
+</div>
+<h3 class="api-group">Type aliases</h3>
+<div class="api-list">
+<div class="api-item" id="cassettecase">
 <div class="api-head">
-<code class="api-name">Refused::message</code>
-<span class="api-kind">function</span>
+<code class="api-name">CassetteCase</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Refused::message(Self) -&gt; String</pre>
-<div class="api-doc"><p>The refusal in one sentence, worded as the reference validator words it so a report from either reads the same.</p></div>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>A single deterministic offline regression test case for skill routing, token budgeting, and permission enforcement.</p></div>
 </div>
-<div class="api-item" id="refused-not-equal">
+<div class="api-item" id="cassettereport">
 <div class="api-head">
-<code class="api-name">Refused::not_equal</code>
-<span class="api-kind">function</span>
+<code class="api-name">CassetteReport</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Refused::not_equal(Self, Self) -&gt; Bool</pre>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Aggregated report produced by running a <code>SkillCassette</code>.</p></div>
 </div>
-<div class="api-item" id="refused-output">
+<div class="api-item" id="cassetteresult">
 <div class="api-head">
-<code class="api-name">Refused::output</code>
-<span class="api-kind">function</span>
+<code class="api-name">CassetteResult</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Refused::output(Self, &amp;Logger) -&gt; Unit</pre>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Verdict for a single <code>CassetteCase</code>.</p></div>
 </div>
-<div class="api-item" id="refused-to-repr">
+<div class="api-item" id="catalogstats">
 <div class="api-head">
-<code class="api-name">Refused::to_repr</code>
-<span class="api-kind">function</span>
+<code class="api-name">CatalogStats</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Refused::to_repr(Self) -&gt; @debug.Repr</pre>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Telemetry summary for lazy progressive disclosure overhead.</p></div>
 </div>
-<div class="api-item" id="refused-to-string">
+<div class="api-item" id="decision">
 <div class="api-head">
-<code class="api-name">Refused::to_string</code>
-<span class="api-kind">function</span>
+<code class="api-name">Decision</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Refused::to_string(Self) -&gt; String</pre>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Policy verdict returned by capability permission guards.</p></div>
 </div>
-</div>
-<p class="api-impl">implements <code>Show</code></p>
-<div class="api-type" id="resourceerror">
-<div class="api-head">
-<code class="api-name">ResourceError</code>
-<span class="api-kind">error</span>
-</div>
-<pre class="api-sig">pub(all) suberror ResourceError</pre>
-<div class="api-doc"><p>Failure when loading a tier-3 bundled skill resource.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>OutsideRoot</code></td><td>String</td><td>The requested relative path escapes the skill root or is not relative.</td></tr><tr><td><code>TooLarge</code></td><td>Int32, Int32</td><td>The resource exceeds the caller&#x27;s byte budget.</td></tr><tr><td><code>NotFound</code></td><td>String</td><td>The resource could not be read from the source.</td></tr></tbody></table>
-</div>
-<div class="api-list api-methods">
-<div class="api-item" id="resourceerror-equal">
-<div class="api-head">
-<code class="api-name">ResourceError::equal</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::equal(Self, Self) -&gt; Bool</pre>
-</div>
-<div class="api-item" id="resourceerror-message">
-<div class="api-head">
-<code class="api-name">ResourceError::message</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::message(Self) -&gt; String</pre>
-<div class="api-doc"><p>Human-readable message for a <code>ResourceError</code>.</p></div>
-</div>
-<div class="api-item" id="resourceerror-not-equal">
-<div class="api-head">
-<code class="api-name">ResourceError::not_equal</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::not_equal(Self, Self) -&gt; Bool</pre>
-</div>
-<div class="api-item" id="resourceerror-output">
-<div class="api-head">
-<code class="api-name">ResourceError::output</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::output(Self, &amp;Logger) -&gt; Unit</pre>
-</div>
-<div class="api-item" id="resourceerror-to-repr">
-<div class="api-head">
-<code class="api-name">ResourceError::to_repr</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::to_repr(Self) -&gt; @debug.Repr</pre>
-</div>
-<div class="api-item" id="resourceerror-to-string">
-<div class="api-head">
-<code class="api-name">ResourceError::to_string</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn ResourceError::to_string(Self) -&gt; String</pre>
-</div>
-</div>
-<p class="api-impl">implements <code>Show</code></p>
-<h3 class="api-group">Types and methods</h3>
-<div class="api-type" id="fault">
+<div class="api-item" id="fault">
 <div class="api-head">
 <code class="api-name">Fault</code>
-<span class="api-kind">enum</span>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">pub(all) enum Fault</pre>
-<div class="api-doc"><p>A rule of the Agent Skills specification that a skill does not meet.</p><p><code>validate</code> reports every fault it finds, in the order a person reads the frontmatter: keys that do not belong, the name, the description, then <code>compatibility</code>. The last four only arise when a whole directory is checked: they are about the tree, not about a document that already parsed.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>UnexpectedFields</code></td><td>Array[String]</td><td>Frontmatter keys the specification does not define, sorted.</td></tr><tr><td><code>MissingName</code></td><td>&mdash;</td><td>The frontmatter has no <code>name</code>.</td></tr><tr><td><code>NameEmpty</code></td><td>&mdash;</td><td><code>name</code> is empty, blank, or not text.</td></tr><tr><td><code>NameTooLong</code></td><td>String, Int32, Int32</td><td><code>name</code> is longer than the limit: the name, how long it is, and the limit.</td></tr><tr><td><code>NameNotLowercase</code></td><td>String</td><td><code>name</code> has an uppercase letter.</td></tr><tr><td><code>NameEdgeHyphen</code></td><td>&mdash;</td><td><code>name</code> starts or ends with a hyphen.</td></tr><tr><td><code>NameDoubleHyphen</code></td><td>&mdash;</td><td><code>name</code> has two hyphens in a row.</td></tr><tr><td><code>NameBadCharacter</code></td><td>String</td><td><code>name</code> has a character that is neither a letter, a digit, nor a hyphen.</td></tr><tr><td><code>NameMismatch</code></td><td>String, String</td><td>The directory and the name differ: the directory name, then the name.</td></tr><tr><td><code>MissingDescription</code></td><td>&mdash;</td><td>The frontmatter has no <code>description</code>.</td></tr><tr><td><code>DescriptionEmpty</code></td><td>&mdash;</td><td><code>description</code> is empty, blank, or not text.</td></tr><tr><td><code>DescriptionTooLong</code></td><td>Int32, Int32</td><td><code>description</code> is longer than the limit: how long it is, then the limit.</td></tr><tr><td><code>CompatibilityNotText</code></td><td>&mdash;</td><td><code>compatibility</code> is present and is not text.</td></tr><tr><td><code>CompatibilityTooLong</code></td><td>Int32, Int32</td><td><code>compatibility</code> is longer than the limit: how long it is, then the limit.</td></tr><tr><td><code>Malformed</code></td><td>Refused</td><td>The document could not be read as a skill at all.</td></tr><tr><td><code>MissingPath</code></td><td>String</td><td>There is nothing at the path.</td></tr><tr><td><code>NotADirectory</code></td><td>String</td><td>The path is a file, not a skill directory.</td></tr><tr><td><code>MissingDocument</code></td><td>&mdash;</td><td>The directory has no <code>SKILL.md</code> or <code>skill.md</code>.</td></tr></tbody></table>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>A rule of the Agent Skills specification that a skill does not meet.</p></div>
 </div>
-<div class="api-list api-methods">
-<div class="api-item" id="fault-equal">
+<div class="api-item" id="fsmode">
 <div class="api-head">
-<code class="api-name">Fault::equal</code>
-<span class="api-kind">function</span>
+<code class="api-name">FsMode</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Fault::equal(Self, Self) -&gt; Bool</pre>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Filesystem access mode for a capability rule.</p></div>
 </div>
-<div class="api-item" id="fault-kind">
+<div class="api-item" id="headingjump">
 <div class="api-head">
-<code class="api-name">Fault::kind</code>
-<span class="api-kind">function</span>
+<code class="api-name">HeadingJump</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Fault::kind(Self) -&gt; String</pre>
-<div class="api-doc"><p>A stable tag for the fault, for reports that are read by a program rather than by a person. The wording of <code>Fault::message</code> may be rephrased; these do not change.</p></div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Heading level jump reported by the static linter (e.g. <code>h1 -&gt; h3</code>).</p></div>
 </div>
-<div class="api-item" id="fault-message">
+<div class="api-item" id="lazyskill">
 <div class="api-head">
-<code class="api-name">Fault::message</code>
-<span class="api-kind">function</span>
+<code class="api-name">LazySkill</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Fault::message(Self) -&gt; String</pre>
-<div class="api-doc"><p>The fault in one sentence, worded as the reference validator words it so a report from either reads the same.</p></div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>A lazily loaded skill entry: tier-1 <code>SkillMeta</code> is immediately resident, while the tier-2 <code>Skill</code> body is hydrated on demand and cached.</p></div>
 </div>
-<div class="api-item" id="fault-not-equal">
-<div class="api-head">
-<code class="api-name">Fault::not_equal</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Fault::not_equal(Self, Self) -&gt; Bool</pre>
-</div>
-<div class="api-item" id="fault-output">
-<div class="api-head">
-<code class="api-name">Fault::output</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Fault::output(Self, &amp;Logger) -&gt; Unit</pre>
-</div>
-<div class="api-item" id="fault-to-repr">
-<div class="api-head">
-<code class="api-name">Fault::to_repr</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Fault::to_repr(Self) -&gt; @debug.Repr</pre>
-</div>
-<div class="api-item" id="fault-to-string">
-<div class="api-head">
-<code class="api-name">Fault::to_string</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Fault::to_string(Self) -&gt; String</pre>
-</div>
-</div>
-<p class="api-impl">implements <code>Show</code></p>
-<div class="api-type" id="limits">
+<div class="api-item" id="limits">
 <div class="api-head">
 <code class="api-name">Limits</code>
-<span class="api-kind">struct</span>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">pub(all) struct Limits</pre>
-<div class="api-doc"><p>The length limits the specification puts on a frontmatter field.</p><p>They are a record rather than three constants because a client may enforce a tighter budget than the specification&#x27;s — a model with a smaller context wants shorter descriptions — and because a test that reads the boundary should read it from one place.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>Int32</td><td>The longest <code>name</code>, in characters. The specification says 64.</td></tr><tr><td><code>description</code></td><td>Int32</td><td>The longest <code>description</code>, in characters. The specification says 1024.</td></tr><tr><td><code>compatibility</code></td><td>Int32</td><td>The longest <code>compatibility</code>, in characters. The specification says 500.</td></tr></tbody></table>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Length and budget limits the validator enforces on a skill.</p><p>Follows the <code>@moonknob</code> <code>Preset &lt; Limits &lt; Flat</code> merge lattice so callers can layer organization presets, record overrides, and flat optional args.</p></div>
 </div>
-<div class="api-list api-methods">
-<div class="api-item" id="limits-to-repr">
+<div class="api-item" id="lintissue">
 <div class="api-head">
-<code class="api-name">Limits::to_repr</code>
-<span class="api-kind">function</span>
+<code class="api-name">LintIssue</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Limits::to_repr(Self) -&gt; @debug.Repr</pre>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Actionable diagnostic emitted by <code>SkillValidator</code>.</p></div>
 </div>
+<div class="api-item" id="lintseverity">
+<div class="api-head">
+<code class="api-name">LintSeverity</code>
+<span class="api-kind">value</span>
 </div>
-<div class="api-type" id="skill">
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Severity level for static linter findings.</p></div>
+</div>
+<div class="api-item" id="memsource">
+<div class="api-head">
+<code class="api-name">MemSource</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Deterministic in-memory <code>Source</code> usable on all four targets.</p></div>
+</div>
+<div class="api-item" id="permissionmanifest">
+<div class="api-head">
+<code class="api-name">PermissionManifest</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Structured capability permission manifest parsed from <code>allowed-tools</code> and optional <code>metadata</code> permission declarations (<code>fs</code>, <code>net</code>, <code>exec</code>).</p><p>Follows deny-by-default least-privilege semantics: when a scope is empty, requests in that capability class are denied unless explicitly permitted.</p></div>
+</div>
+<div class="api-item" id="refused">
+<div class="api-head">
+<code class="api-name">Refused</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Why a skill document was refused before it could become a <code>Skill</code>.</p></div>
+</div>
+<div class="api-item" id="resourceerror">
+<div class="api-head">
+<code class="api-name">ResourceError</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Failure when loading a tier-3 bundled skill resource.</p></div>
+</div>
+<div class="api-item" id="routerconfig">
+<div class="api-head">
+<code class="api-name">RouterConfig</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @router</pre>
+<div class="api-doc"><p>Routing configuration following <code>@moonknob</code> <code>Preset &lt; Config &lt; Flat</code>.</p></div>
+</div>
+<div class="api-item" id="schemablock">
+<div class="api-head">
+<code class="api-name">SchemaBlock</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>A fenced code block containing JSON or YAML schema definitions.</p></div>
+</div>
+<div class="api-item" id="sectioninfo">
+<div class="api-head">
+<code class="api-name">SectionInfo</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>A Markdown section extracted from a skill body via <code>@moonmd</code> AST.</p></div>
+</div>
+<div class="api-item" id="skill">
 <div class="api-head">
 <code class="api-name">Skill</code>
-<span class="api-kind">struct</span>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">pub(all) struct Skill</pre>
-<div class="api-doc"><p>A skill document: the frontmatter the specification defines, the Markdown an agent reads when the skill is activated, and the directory it came from.</p><p>The specification loads a skill in three tiers, and the fields follow them: <code>Skill::summary</code> is the tier a client reads for every skill it knows about, <code>body</code> is the tier it reads once the skill is chosen, and the files the body points at are read one at a time through <code>Skill::resolve</code> when the task reaches them.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>String</td><td>The <code>name</code> field, trimmed. Empty when the frontmatter has none, or when it is not text.</td></tr><tr><td><code>description</code></td><td>String</td><td>The <code>description</code> field, trimmed. Empty when the frontmatter has none.</td></tr><tr><td><code>body</code></td><td>String</td><td>The Markdown after the frontmatter, trimmed at both ends.</td></tr><tr><td><code>meta</code></td><td>Map[String, @json.Json]</td><td>The whole frontmatter, so a client reads fields this library does not name — <code>license</code>, <code>metadata</code>, <code>allowed-tools</code> — and so <code>validate</code> can judge the text as written rather than as trimmed.</td></tr><tr><td><code>root</code></td><td>String</td><td>The skill directory as given to <code>parse</code>, or as returned by a <code>Source</code>. Empty means there is no directory to check the name against.</td></tr><tr><td><code>document</code></td><td>String</td><td>The name of the document inside <code>root</code>: <code>SKILL.md</code>, or <code>skill.md</code> for a directory written on a system that folds case. <code>Skill::location</code> hands this back to a model, so it names the file that is actually there rather than the one the specification prefers.</td></tr></tbody></table>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Full skill document: frontmatter metadata, Markdown body, and root location.</p><p>The three tiers of progressive disclosure map directly to: - Tier 1: <code>Skill::meta_only</code> / <code>Skill::summary</code> - Tier 2: <code>body</code> (or AST sections via <code>extract_sections</code>) - Tier 3: bundled files resolved via <code>Skill::resolve</code></p></div>
 </div>
-<div class="api-list api-methods">
-<div class="api-item" id="skill-allowed-tools">
+<div class="api-item" id="skillcassette">
 <div class="api-head">
-<code class="api-name">Skill::allowed_tools</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillCassette</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Skill::allowed_tools(Self) -&gt; String?</pre>
-<div class="api-doc"><p>The experimental <code>allowed-tools</code> field, or <code>None</code>.</p></div>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Pure-memory deterministic regression cassette of routing &amp; security cases.</p></div>
 </div>
-<div class="api-item" id="skill-compatibility">
+<div class="api-item" id="skillcatalog">
 <div class="api-head">
-<code class="api-name">Skill::compatibility</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillCatalog</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Skill::compatibility(Self) -&gt; String?</pre>
-<div class="api-doc"><p>The <code>compatibility</code> field, or <code>None</code> when it is absent or not text.</p></div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Lazy three-tier progressive disclosure catalog backed by a <code>Source</code>.</p><p>Tier 1 (<code>discover_catalog</code>) parses only frontmatter prefixes (bounded by <code>header_max_bytes</code>, zero Markdown body allocation). Tier 2 (<code>activate</code> / <code>activate_section</code>) hydrates bodies on demand. Tier 3 (<code>open_resource</code>) reads bundled assets inside <code>@moonglob</code> jail sandboxing.</p></div>
 </div>
-<div class="api-item" id="skill-license">
+<div class="api-item" id="skillharness">
 <div class="api-head">
-<code class="api-name">Skill::license</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillHarness</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Skill::license(Self) -&gt; String?</pre>
-<div class="api-doc"><p>The <code>license</code> field, or <code>None</code> when it is absent or not text.</p></div>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Zero-network replay harness executing <code>SkillCassette</code> cases on all four MoonBit targets with deterministic BM25+ (and optional semantic) routing.</p></div>
 </div>
-<div class="api-item" id="skill-location">
+<div class="api-item" id="skillmeta">
 <div class="api-head">
-<code class="api-name">Skill::location</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillMeta</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn Skill::location(Self) -&gt; String</pre>
-<div class="api-doc"><p>The path of the document, which is what a client hands back to the model so it can open the skill if it wants the body.</p></div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Lightweight tier-1 metadata carrier for a skill directory (no body text).</p><p>Designed for large catalogs (100-1000+ skills) where scanning only the YAML frontmatter prefix avoids allocating megabytes of Markdown bodies until a skill is explicitly activated.</p></div>
 </div>
-<div class="api-item" id="skill-metadata">
-<div class="api-head">
-<code class="api-name">Skill::metadata</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Skill::metadata(Self) -&gt; Map[String, String]?</pre>
-<div class="api-doc"><p>The <code>metadata</code> mapping as text, or <code>None</code> when it is absent. The specification defines it as string keys to string values; a value that is not text is skipped rather than turned into JSON spelling.</p></div>
-</div>
-<div class="api-item" id="skill-resolve">
-<div class="api-head">
-<code class="api-name">Skill::resolve</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Skill::resolve(Self, StringView) -&gt; String?</pre>
-<div class="api-doc"><p>The path of a file the body refers to, resolved against the skill root, or <code>None</code> when the reference is not a file inside this skill.</p><p>This is how the third tier is read: the body says <code>references/REFERENCE.md</code>, the model asks for that file, and the client fetches it from the same <code>Source</code> the skill came from. A reference that climbs out of the directory — <code>../other-skill/SKILL.md</code>, an absolute path, a URL — is <code>None</code> rather than a path: a skill may point at its own files and nowhere else.</p></div>
-</div>
-<div class="api-item" id="skill-summary">
-<div class="api-head">
-<code class="api-name">Skill::summary</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Skill::summary(Self) -&gt; String</pre>
-<div class="api-doc"><p>The metadata tier: what a client puts in front of a model before the model has chosen anything, which the specification budgets at about a hundred tokens per skill. One line, so a list of them stays a list.</p></div>
-</div>
-<div class="api-item" id="skill-to-descriptor-json">
-<div class="api-head">
-<code class="api-name">Skill::to_descriptor_json</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Skill::to_descriptor_json(Self) -&gt; @json.Json</pre>
-<div class="api-doc"><p>Standard MCP resource descriptor JSON for a skill document.</p></div>
-</div>
-<div class="api-item" id="skill-to-repr">
-<div class="api-head">
-<code class="api-name">Skill::to_repr</code>
-<span class="api-kind">function</span>
-</div>
-<pre class="api-sig">fn Skill::to_repr(Self) -&gt; @debug.Repr</pre>
-</div>
-</div>
-<div class="api-type" id="skillrouter">
+<div class="api-item" id="skillrouter">
 <div class="api-head">
 <code class="api-name">SkillRouter</code>
-<span class="api-kind">struct</span>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">pub struct SkillRouter</pre>
-<div class="api-doc"><p>Fast lexical BM25 pre-filter router for large skill catalogs (100+ skills).</p><p>Selects the top-K relevant skills for a query so only a compact tier-1 <code>&lt;available_skills&gt;</code> block enters the model context. An optional external <code>scorer</code> closure may blend semantic embedding scores on top of BM25.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>skills</code></td><td>Array[Skill]</td><td></td></tr><tr><td><code>tfs</code></td><td>Array[Map[String, Int32]]</td><td></td></tr><tr><td><code>lens</code></td><td>Array[Int32]</td><td></td></tr><tr><td><code>idf</code></td><td>Map[String, Double]</td><td></td></tr><tr><td><code>avg_len</code></td><td>Double</td><td></td></tr></tbody></table>
+<pre class="api-sig">using @router</pre>
+<div class="api-doc"><p>Hybrid lexical BM25+ and optional semantic vector (RRF) pre-filter router for large skill catalogs (100-1000+ skills).</p></div>
 </div>
-<div class="api-list api-methods">
-<div class="api-item" id="skillrouter-length">
+<div class="api-item" id="skilluri">
 <div class="api-head">
-<code class="api-name">SkillRouter::length</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillUri</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn SkillRouter::length(Self) -&gt; Int32</pre>
-<div class="api-doc"><p>Number of indexed skills.</p></div>
+<pre class="api-sig">using @bridge</pre>
+<div class="api-doc"><p>Parsed representation of a <code>skill://</code> MCP resource URI.</p></div>
 </div>
-<div class="api-item" id="skillrouter-new">
+<div class="api-item" id="skillvalidator">
 <div class="api-head">
-<code class="api-name">SkillRouter::new</code>
-<span class="api-kind">function</span>
+<code class="api-name">SkillValidator</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn SkillRouter::new(ArrayView[Skill]) -&gt; Self</pre>
-<div class="api-doc"><p>Build a BM25 index over <code>skills</code> using their name and description.</p></div>
+<pre class="api-sig">using @eval</pre>
+<div class="api-doc"><p>Deep static linter for single skills and multi-skill workspaces.</p><p>Beyond frontmatter format checks, catches: - tier-2 body token bloat exceeding <code>limits.max_body_tokens</code> - excessive bundled link count exceeding <code>limits.max_refs</code> - Markdown heading level skips (e.g. H1 -&gt; H3) - fenced shell commands referencing tools denied by <code>PermissionManifest</code> - description overlap collisions across skills in the same workspace</p></div>
 </div>
-<div class="api-item" id="skillrouter-route">
+<div class="api-item" id="vfssource">
 <div class="api-head">
-<code class="api-name">SkillRouter::route</code>
-<span class="api-kind">function</span>
+<code class="api-name">VfsSource</code>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, Skill) -&gt; Double) -&gt; Array[(Skill, Double)]</pre>
-<div class="api-doc"><p>Rank skills for <code>query</code> and return up to <code>top_k</code> <code>(skill, score)</code> pairs.</p></div>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p><code>Source</code> adapter over <code>&amp;@moonnet/vfs.Fs</code> with <code>@moonglob.IgnoreMatcher</code> filtering (skips <code>.git</code>, <code>_build</code>, <code>node_modules</code> by default).</p></div>
 </div>
+<div class="api-item" id="skillembedder">
+<div class="api-head">
+<code class="api-name">SkillEmbedder</code>
+<span class="api-kind">value</span>
 </div>
-<h3 class="api-group">Traits</h3>
-<div class="api-type" id="source">
+<pre class="api-sig">using @router</pre>
+<div class="api-doc"><p>Open seam for plugging dense semantic embeddings into <code>SkillRouter</code>.</p><p>Implement this single-method trait to upgrade lexical BM25+ routing to hybrid BM25 + semantic Reciprocal Rank Fusion (RRF) without coupling <code>moonskill</code> to any specific LLM provider SDK.</p></div>
+</div>
+<div class="api-item" id="source">
 <div class="api-head">
 <code class="api-name">Source</code>
-<span class="api-kind">trait</span>
+<span class="api-kind">value</span>
 </div>
-<pre class="api-sig">pub(open) trait Source</pre>
-<div class="api-doc"><p>Where skill documents come from.</p><p>The specification says a skill is a directory, and this is that directory seen as two questions: which skills are here, and what is in this file. A client with skills in a tarball, a database, or an HTTP cache implements the two methods and gets <code>discover</code>, the three-tier loading, and everything else unchanged — nothing above this trait knows what a filesystem is.</p><p><code>list</code> returns skill roots: the directories that hold a document, in the order the client wants them offered to a model. <code>read</code> returns the bytes of a path. Both speak of paths with <code>/</code> between segments whatever the platform uses, so the same report reads the same everywhere.</p></div>
-<table class="api-members"><thead><tr><th scope="col">Method</th><th scope="col">Signature</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>list</code></td><td>list(Self) -&gt; Array[String]</td><td>The skill roots this source offers.</td></tr><tr><td><code>read</code></td><td>read(Self, String) -&gt; Bytes</td><td>The bytes of one file. The path is a skill root from <code>list</code> joined with a relative name, or a root the caller passed to <code>load</code>.</td></tr></tbody></table>
+<pre class="api-sig">using @spec</pre>
+<div class="api-doc"><p>Storage abstraction where skill documents and bundled resources live.</p><p>Implement <code>list</code> and <code>read</code> for any backing medium (archive, DB, HTTP cache, browser OPFS, or local filesystem) to reuse discovery, lazy progressive disclosure, validation, and sandboxed resource loading unchanged.</p></div>
+</div>
+</div>
+  </section>
+
+  <section class="section" id="pkg-bridge" data-section data-label="bridge">
+    <h2 class="sec"><span class="n">02</span><span class="t">moonbitstack/moonskill/bridge</span><span class="of">of 02</span></h2>
+    <p class="lede">A package of this module.</p>
+<h3 class="api-group">Values</h3>
+<div class="api-list">
+<div class="api-item" id="parse-skill-uri">
+<div class="api-head">
+<code class="api-name">parse_skill_uri</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_skill_uri(StringView) -&gt; SkillUri?</pre>
+<div class="api-doc"><p>Parse a <code>skill://</code> URI into a typed <code>SkillUri</code>.</p><p>Rejects URIs with empty skill names, missing segments, or unknown schemes. Note that path-traversal defense for <code>Resource.rel_path</code> is enforced by <code>resolve_skill_uri</code> via <code>@moonglob.jail_resolve</code>.</p></div>
+</div>
+<div class="api-item" id="resolve-skill-uri">
+<div class="api-head">
+<code class="api-name">resolve_skill_uri</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn resolve_skill_uri(&amp;@spec.Source, @spec.SkillCatalog, StringView, max_bytes? : Int32) -&gt; (String, Bytes) raise @spec.ResourceError</pre>
+<div class="api-doc"><p>Resolve a <code>skill://</code> URI against <code>catalog</code> and <code>source</code>.</p><p>Primary document URIs hydrate tier 2 via <code>catalog.activate</code>; resource URIs enforce <code>@moonglob</code> jail sandboxing and <code>max_bytes</code> limits.</p></div>
+</div>
+<div class="api-item" id="to-prompt-json">
+<div class="api-head">
+<code class="api-name">to_prompt_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_prompt_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into a standard MCP <code>Prompt</code> JSON descriptor.</p></div>
+</div>
+<div class="api-item" id="to-resource-json">
+<div class="api-head">
+<code class="api-name">to_resource_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_resource_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into a standard MCP <code>Resource</code> JSON descriptor.</p></div>
+</div>
+<div class="api-item" id="to-resource-template-json">
+<div class="api-head">
+<code class="api-name">to_resource_template_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn to_resource_template_json(@spec.Skill) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Project a skill into an RFC 6570 MCP <code>ResourceTemplate</code> JSON descriptor matching <code>skill://{name}/resources/{+path}</code>.</p></div>
+</div>
+</div>
+<h3 class="api-group">Types and methods</h3>
+<div class="api-type" id="skilluri">
+<div class="api-head">
+<code class="api-name">SkillUri</code>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig">pub(all) enum SkillUri</pre>
+<div class="api-doc"><p>Parsed representation of a <code>skill://</code> MCP resource URI.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Document</code></td><td>name~ : String, file~ : String</td><td>Primary skill document: <code>skill://{name}/SKILL.md</code> (or <code>skill.md</code>).</td></tr><tr><td><code>Resource</code></td><td>name~ : String, rel_path~ : String</td><td>Bundled tier-3 resource: <code>skill://{name}/resources/{path}</code>.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skilluri-equal">
+<div class="api-head">
+<code class="api-name">SkillUri::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillUri::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skilluri-from-json">
+<div class="api-head">
+<code class="api-name">SkillUri::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillUri::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="skilluri-not-equal">
+<div class="api-head">
+<code class="api-name">SkillUri::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillUri::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skilluri-to-json">
+<div class="api-head">
+<code class="api-name">SkillUri::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillUri::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="skilluri-to-repr">
+<div class="api-head">
+<code class="api-name">SkillUri::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillUri::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+  </section>
+
+  <section class="section" id="pkg-eval" data-section data-label="eval">
+    <h2 class="sec"><span class="n">03</span><span class="t">moonbitstack/moonskill/eval</span><span class="of">of 02</span></h2>
+    <p class="lede">A package of this module.</p>
+<h3 class="api-group">Types and methods</h3>
+<div class="api-type" id="cassettecase">
+<div class="api-head">
+<code class="api-name">CassetteCase</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct CassetteCase</pre>
+<div class="api-doc"><p>A single deterministic offline regression test case for skill routing, token budgeting, and permission enforcement.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>String</td><td>Human-readable test name.</td></tr><tr><td><code>query</code></td><td>String</td><td>User query passed to the router.</td></tr><tr><td><code>expected_top</code></td><td>Array[String]</td><td>Expected skill names that must appear in the top-K routed results.</td></tr><tr><td><code>max_tokens</code></td><td>Int32</td><td>Maximum tier-1 token budget allowed for the routed set.</td></tr><tr><td><code>forbidden_tools</code></td><td>Array[String]</td><td>Tool requests that must be denied by the top matched skill&#x27;s manifest.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="cassettecase-equal">
+<div class="api-head">
+<code class="api-name">CassetteCase::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteCase::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassettecase-from-json">
+<div class="api-head">
+<code class="api-name">CassetteCase::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteCase::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="cassettecase-not-equal">
+<div class="api-head">
+<code class="api-name">CassetteCase::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteCase::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassettecase-to-json">
+<div class="api-head">
+<code class="api-name">CassetteCase::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteCase::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="cassettecase-to-repr">
+<div class="api-head">
+<code class="api-name">CassetteCase::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteCase::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="cassettereport">
+<div class="api-head">
+<code class="api-name">CassetteReport</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct CassetteReport</pre>
+<div class="api-doc"><p>Aggregated report produced by running a <code>SkillCassette</code>.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>total</code></td><td>Int32</td><td></td></tr><tr><td><code>passed</code></td><td>Int32</td><td></td></tr><tr><td><code>failed</code></td><td>Int32</td><td></td></tr><tr><td><code>results</code></td><td>Array[CassetteResult]</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="cassettereport-all-passed">
+<div class="api-head">
+<code class="api-name">CassetteReport::all_passed</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::all_passed(Self) -&gt; Bool</pre>
+<div class="api-doc"><p>Whether every cassette case passed.</p></div>
+</div>
+<div class="api-item" id="cassettereport-equal">
+<div class="api-head">
+<code class="api-name">CassetteReport::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassettereport-from-json">
+<div class="api-head">
+<code class="api-name">CassetteReport::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="cassettereport-not-equal">
+<div class="api-head">
+<code class="api-name">CassetteReport::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassettereport-to-json">
+<div class="api-head">
+<code class="api-name">CassetteReport::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="cassettereport-to-repr">
+<div class="api-head">
+<code class="api-name">CassetteReport::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteReport::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="cassetteresult">
+<div class="api-head">
+<code class="api-name">CassetteResult</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct CassetteResult</pre>
+<div class="api-doc"><p>Verdict for a single <code>CassetteCase</code>.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>String</td><td></td></tr><tr><td><code>passed</code></td><td>Bool</td><td></td></tr><tr><td><code>routed</code></td><td>Array[String]</td><td></td></tr><tr><td><code>tokens_used</code></td><td>Int32</td><td></td></tr><tr><td><code>failures</code></td><td>Array[String]</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="cassetteresult-equal">
+<div class="api-head">
+<code class="api-name">CassetteResult::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteResult::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassetteresult-from-json">
+<div class="api-head">
+<code class="api-name">CassetteResult::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteResult::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="cassetteresult-not-equal">
+<div class="api-head">
+<code class="api-name">CassetteResult::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteResult::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="cassetteresult-to-json">
+<div class="api-head">
+<code class="api-name">CassetteResult::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteResult::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="cassetteresult-to-repr">
+<div class="api-head">
+<code class="api-name">CassetteResult::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CassetteResult::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="lintissue">
+<div class="api-head">
+<code class="api-name">LintIssue</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct LintIssue</pre>
+<div class="api-doc"><p>Actionable diagnostic emitted by <code>SkillValidator</code>.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>severity</code></td><td>LintSeverity</td><td></td></tr><tr><td><code>code</code></td><td>String</td><td></td></tr><tr><td><code>skill</code></td><td>String</td><td></td></tr><tr><td><code>message</code></td><td>String</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="lintissue-equal">
+<div class="api-head">
+<code class="api-name">LintIssue::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintIssue::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="lintissue-from-json">
+<div class="api-head">
+<code class="api-name">LintIssue::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintIssue::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="lintissue-not-equal">
+<div class="api-head">
+<code class="api-name">LintIssue::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintIssue::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="lintissue-to-json">
+<div class="api-head">
+<code class="api-name">LintIssue::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintIssue::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="lintissue-to-repr">
+<div class="api-head">
+<code class="api-name">LintIssue::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintIssue::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="lintseverity">
+<div class="api-head">
+<code class="api-name">LintSeverity</code>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig">pub(all) enum LintSeverity</pre>
+<div class="api-doc"><p>Severity level for static linter findings.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Warning</code></td><td>&mdash;</td><td></td></tr><tr><td><code>Error</code></td><td>&mdash;</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="lintseverity-equal">
+<div class="api-head">
+<code class="api-name">LintSeverity::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintSeverity::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="lintseverity-from-json">
+<div class="api-head">
+<code class="api-name">LintSeverity::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintSeverity::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="lintseverity-not-equal">
+<div class="api-head">
+<code class="api-name">LintSeverity::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintSeverity::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="lintseverity-to-json">
+<div class="api-head">
+<code class="api-name">LintSeverity::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintSeverity::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="lintseverity-to-repr">
+<div class="api-head">
+<code class="api-name">LintSeverity::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LintSeverity::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="skillcassette">
+<div class="api-head">
+<code class="api-name">SkillCassette</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct SkillCassette</pre>
+<div class="api-doc"><p>Pure-memory deterministic regression cassette of routing &amp; security cases.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>cases</code></td><td>Array[CassetteCase]</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillcassette-equal">
+<div class="api-head">
+<code class="api-name">SkillCassette::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skillcassette-from-json">
+<div class="api-head">
+<code class="api-name">SkillCassette::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="skillcassette-new">
+<div class="api-head">
+<code class="api-name">SkillCassette::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::new(Array[CassetteCase]) -&gt; Self</pre>
+<div class="api-doc"><p>Create a <code>SkillCassette</code> from a list of test cases.</p></div>
+</div>
+<div class="api-item" id="skillcassette-not-equal">
+<div class="api-head">
+<code class="api-name">SkillCassette::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skillcassette-to-json">
+<div class="api-head">
+<code class="api-name">SkillCassette::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="skillcassette-to-repr">
+<div class="api-head">
+<code class="api-name">SkillCassette::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCassette::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="skillharness">
+<div class="api-head">
+<code class="api-name">SkillHarness</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct SkillHarness</pre>
+<div class="api-doc"><p>Zero-network replay harness executing <code>SkillCassette</code> cases on all four MoonBit targets with deterministic BM25+ (and optional semantic) routing.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>router</code></td><td>@router.SkillRouter</td><td></td></tr><tr><td><code>top_k</code></td><td>Int32</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillharness-new">
+<div class="api-head">
+<code class="api-name">SkillHarness::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillHarness::new(ArrayView[@spec.Skill], top_k? : Int32, embedder? : &amp;@router.SkillEmbedder) -&gt; Self</pre>
+<div class="api-doc"><p>Construct a harness over <code>skills</code>.</p></div>
+</div>
+<div class="api-item" id="skillharness-run">
+<div class="api-head">
+<code class="api-name">SkillHarness::run</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillHarness::run(Self, SkillCassette) -&gt; CassetteReport</pre>
+<div class="api-doc"><p>Run all cases in <code>cassette</code> and return a structured <code>CassetteReport</code>.</p></div>
+</div>
+</div>
+<div class="api-type" id="skillvalidator">
+<div class="api-head">
+<code class="api-name">SkillValidator</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct SkillValidator</pre>
+<div class="api-doc"><p>Deep static linter for single skills and multi-skill workspaces.</p><p>Beyond frontmatter format checks, catches: - tier-2 body token bloat exceeding <code>limits.max_body_tokens</code> - excessive bundled link count exceeding <code>limits.max_refs</code> - Markdown heading level skips (e.g. H1 -&gt; H3) - fenced shell commands referencing tools denied by <code>PermissionManifest</code> - description overlap collisions across skills in the same workspace</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>limits</code></td><td>@spec.Limits</td><td></td></tr><tr><td><code>collision_threshold</code></td><td>Double</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillvalidator-lint-skill">
+<div class="api-head">
+<code class="api-name">SkillValidator::lint_skill</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillValidator::lint_skill(Self, @spec.Skill) -&gt; Array[LintIssue]</pre>
+<div class="api-doc"><p>Run deep static lint checks against a single skill.</p></div>
+</div>
+<div class="api-item" id="skillvalidator-lint-workspace">
+<div class="api-head">
+<code class="api-name">SkillValidator::lint_workspace</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillValidator::lint_workspace(Self, ArrayView[@spec.Skill]) -&gt; Array[LintIssue]</pre>
+<div class="api-doc"><p>Lint every skill in <code>skills</code> and report cross-skill description collisions.</p></div>
+</div>
+<div class="api-item" id="skillvalidator-new">
+<div class="api-head">
+<code class="api-name">SkillValidator::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillValidator::new(limits? : @spec.Limits, collision_threshold? : Double) -&gt; Self</pre>
+<div class="api-doc"><p>Create a <code>SkillValidator</code> with optional custom limits and collision Jaccard similarity threshold (default <code>0.65</code>).</p></div>
+</div>
 </div>
   </section>
 
   <section class="section" id="pkg-fs" data-section data-label="directory">
-    <h2 class="sec"><span class="n">02</span><span class="t">moonbitstack/moonskill/fs</span><span class="of">of 02</span></h2>
+    <h2 class="sec"><span class="n">04</span><span class="t">moonbitstack/moonskill/fs</span><span class="of">of 02</span></h2>
     <p class="lede">The directory: a tree of skills read from disk, as a source the document package can walk.</p>
 <h3 class="api-group">Values</h3>
 <div class="api-list">
@@ -479,7 +1080,7 @@
 <code class="api-name">check</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn check(StringView) -&gt; Array[@moonskill.Fault]</pre>
+<pre class="api-sig">async fn check(StringView) -&gt; Array[@spec.Fault]</pre>
 <div class="api-doc"><p>Every fault in the skill at <code>path</code>, judged as a directory rather than as a document that already parsed.</p><p>This is the check a repository runs over <code>docs/skills/</code> in CI: it covers the three things that can go wrong before a document is read — nothing at the path, a file where a directory should be, no document inside — and then the specification&#x27;s rules about what the document says.</p></div>
 </div>
 <div class="api-item" id="load">
@@ -487,7 +1088,7 @@
 <code class="api-name">load</code>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig">async fn load(StringView) -&gt; @moonskill.Skill</pre>
+<pre class="api-sig">async fn load(StringView) -&gt; @spec.Skill</pre>
 <div class="api-doc"><p>One skill from a directory.</p><p>Raises when the directory holds no document, or when the document is not readable as one: a caller that wants to carry on past a broken skill uses <code>check</code>, which reports the same trouble as a fault.</p></div>
 </div>
 </div>
@@ -533,20 +1134,68 @@
 <pre class="api-sig">async fn Dir::read(Self, String) -&gt; Bytes</pre>
 </div>
 </div>
-<p class="api-impl">implements <code>@moonskill.Source</code></p>
+<p class="api-impl">implements <code>@spec.Source</code></p>
   </section>
 
   <section class="section" id="pkg-laws" data-section data-label="laws">
-    <h2 class="sec"><span class="n">03</span><span class="t">moonbitstack/moonskill/laws</span><span class="of">of 02</span></h2>
+    <h2 class="sec"><span class="n">05</span><span class="t">moonbitstack/moonskill/laws</span><span class="of">of 02</span></h2>
     <p class="lede">A package of this module.</p>
 <h3 class="api-group">Values</h3>
 <div class="api-list">
+<div class="api-item" id="budget-pack-step-bounded">
+<div class="api-head">
+<code class="api-name">budget_pack_step_bounded</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn budget_pack_step_bounded(Int32, Int32, Int32) -&gt; Int32</pre>
+<div class="api-doc"><p>Greedy knapsack packing never exceeds <code>max_tokens</code>.</p></div>
+</div>
 <div class="api-item" id="disclosure-tier-monotonic">
 <div class="api-head">
 <code class="api-name">disclosure_tier_monotonic</code>
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn disclosure_tier_monotonic(Int32, Int32, Int32) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="jail-depth-non-negative">
+<div class="api-head">
+<code class="api-name">jail_depth_non_negative</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn jail_depth_non_negative(Int32, Bool) -&gt; Int32</pre>
+<div class="api-doc"><p>Jail path depth invariant: entering a segment increments depth, <code>..</code> only succeeds when depth &gt; 0, so depth never goes negative (cannot escape root).</p></div>
+</div>
+<div class="api-item" id="knob-merge-idempotent">
+<div class="api-head">
+<code class="api-name">knob_merge_idempotent</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn knob_merge_idempotent(Int32, Bool) -&gt; Int32</pre>
+<div class="api-doc"><p><code>@moonknob</code> <code>Limits</code> merge semilattice is idempotent: combining a value with itself under either <code>Wins::Base</code> or <code>Wins::Extra</code> preserves the value.</p></div>
+</div>
+<div class="api-item" id="lazy-l1-read-bounded">
+<div class="api-head">
+<code class="api-name">lazy_l1_read_bounded</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn lazy_l1_read_bounded(Int32, Int32, Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>Lazy tier-1 catalog read bytes never exceed <code>count * header_cap</code>.</p></div>
+</div>
+<div class="api-item" id="permission-deny-absorbs">
+<div class="api-head">
+<code class="api-name">permission_deny_absorbs</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn permission_deny_absorbs(Bool, Bool, Bool, Bool) -&gt; Bool</pre>
+<div class="api-doc"><p>Permission intersection obeys Deny-absorbing least-privilege monotonicity: a capability is allowed only if allowed by both manifests and denied by neither.</p></div>
+</div>
+<div class="api-item" id="permission-intersect-idempotent">
+<div class="api-head">
+<code class="api-name">permission_intersect_idempotent</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn permission_intersect_idempotent(Bool, Bool) -&gt; Bool</pre>
+<div class="api-doc"><p>Permission intersection is idempotent: <code>intersect(m, m) == m</code>.</p></div>
 </div>
 <div class="api-item" id="resource-budget-bounded">
 <div class="api-head">
@@ -561,6 +1210,14 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig">fn router_topk_bounded(Int32, Int32) -&gt; Int32</pre>
+</div>
+<div class="api-item" id="rrf-denom-strict-monotone">
+<div class="api-head">
+<code class="api-name">rrf_denom_strict_monotone</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn rrf_denom_strict_monotone(Int32, Int32, Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>Higher RRF rank score corresponds strictly to smaller (better) rank index.</p></div>
 </div>
 <div class="api-item" id="semver-order-antisymmetric">
 <div class="api-head">
@@ -583,6 +1240,1546 @@
 </div>
 <pre class="api-sig">fn skill_name_length_valid(Int32) -&gt; Bool</pre>
 </div>
+</div>
+  </section>
+
+  <section class="section" id="pkg-router" data-section data-label="router">
+    <h2 class="sec"><span class="n">06</span><span class="t">moonbitstack/moonskill/router</span><span class="of">of 02</span></h2>
+    <p class="lede">A package of this module.</p>
+<h3 class="api-group">Values</h3>
+<div class="api-list">
+<div class="api-item" id="default-config">
+<div class="api-head">
+<code class="api-name">default_config</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">let default_config : RouterConfig</pre>
+</div>
+<div class="api-item" id="estimate-tokens">
+<div class="api-head">
+<code class="api-name">estimate_tokens</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn estimate_tokens(StringView) -&gt; Int32</pre>
+<div class="api-doc"><p>Estimate tier-1 token cost for a skill summary (conservative ~4 chars/token).</p></div>
+</div>
+<div class="api-item" id="match-skills">
+<div class="api-head">
+<code class="api-name">match_skills</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn match_skills(ArrayView[@spec.Skill], StringView, top_k? : Int32, embedder? : &amp;SkillEmbedder, config? : RouterConfig) -&gt; Array[(@spec.Skill, Double)]</pre>
+<div class="api-doc"><p>Convenience entry point ranking <code>skills</code> for <code>query</code>.</p></div>
+</div>
+<div class="api-item" id="skill-meta-tokens">
+<div class="api-head">
+<code class="api-name">skill_meta_tokens</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn skill_meta_tokens(@spec.Skill) -&gt; Int32</pre>
+<div class="api-doc"><p>Estimate the tier-1 prompt token cost of a skill entry.</p></div>
+</div>
+<div class="api-item" id="tokenize">
+<div class="api-head">
+<code class="api-name">tokenize</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn tokenize(String) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Tokenize text into lowercase Unicode alphanumeric tokens.</p></div>
+</div>
+</div>
+<h3 class="api-group">Types and methods</h3>
+<div class="api-type" id="routerconfig">
+<div class="api-head">
+<code class="api-name">RouterConfig</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct RouterConfig</pre>
+<div class="api-doc"><p>Routing configuration following <code>@moonknob</code> <code>Preset &lt; Config &lt; Flat</code>.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>top_k</code></td><td>Int32</td><td>Maximum number of skills to return.</td></tr><tr><td><code>k1</code></td><td>Double</td><td>BM25+ term-frequency saturation parameter <code>k1</code>.</td></tr><tr><td><code>b</code></td><td>Double</td><td>BM25+ document-length normalization parameter <code>b</code>.</td></tr><tr><td><code>delta</code></td><td>Double</td><td>BM25+ lower-bound delta parameter.</td></tr><tr><td><code>rrf_k</code></td><td>Int32</td><td>Reciprocal Rank Fusion constant <code>k</code> (standard default: 60).</td></tr><tr><td><code>trigger_boost</code></td><td>Double</td><td>Extra score boost when a query matches a skill&#x27;s <code>metadata.triggers</code>.</td></tr><tr><td><code>exclude_tags</code></td><td>Array[String]</td><td>Exclude skills whose <code>metadata.tags</code> match any entry in <code>exclude_tags</code>.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="routerconfig-equal">
+<div class="api-head">
+<code class="api-name">RouterConfig::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn RouterConfig::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="routerconfig-from-json">
+<div class="api-head">
+<code class="api-name">RouterConfig::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn RouterConfig::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="routerconfig-not-equal">
+<div class="api-head">
+<code class="api-name">RouterConfig::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn RouterConfig::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="routerconfig-to-json">
+<div class="api-head">
+<code class="api-name">RouterConfig::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn RouterConfig::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="routerconfig-to-repr">
+<div class="api-head">
+<code class="api-name">RouterConfig::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn RouterConfig::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Default</code></p>
+<p class="api-impl">implements <code>@moonknob.Mergeable</code></p>
+<div class="api-type" id="skillrouter">
+<div class="api-head">
+<code class="api-name">SkillRouter</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct SkillRouter</pre>
+<div class="api-doc"><p>Hybrid lexical BM25+ and optional semantic vector (RRF) pre-filter router for large skill catalogs (100-1000+ skills).</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>skills</code></td><td>Array[@spec.Skill]</td><td></td></tr><tr><td><code>tfs</code></td><td>Array[Map[String, Int32]]</td><td></td></tr><tr><td><code>lens</code></td><td>Array[Int32]</td><td></td></tr><tr><td><code>idf</code></td><td>Map[String, Double]</td><td></td></tr><tr><td><code>avg_len</code></td><td>Double</td><td></td></tr><tr><td><code>triggers</code></td><td>Array[Array[String]]</td><td></td></tr><tr><td><code>tags</code></td><td>Array[Array[String]]</td><td></td></tr><tr><td><code>vectors</code></td><td>Array[Array[Double]]?</td><td></td></tr><tr><td><code>embedder</code></td><td>&amp;SkillEmbedder?</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillrouter-length">
+<div class="api-head">
+<code class="api-name">SkillRouter::length</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::length(Self) -&gt; Int32</pre>
+<div class="api-doc"><p>Number of indexed skills.</p></div>
+</div>
+<div class="api-item" id="skillrouter-new">
+<div class="api-head">
+<code class="api-name">SkillRouter::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::new(ArrayView[@spec.Skill], embedder? : &amp;SkillEmbedder) -&gt; Self</pre>
+<div class="api-doc"><p>Build a BM25+ index over <code>skills</code>, optionally precomputing dense embeddings when <code>embedder</code> is supplied.</p></div>
+</div>
+<div class="api-item" id="skillrouter-route">
+<div class="api-head">
+<code class="api-name">SkillRouter::route</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, @spec.Skill) -&gt; Double, config? : RouterConfig) -&gt; Array[(@spec.Skill, Double)]</pre>
+<div class="api-doc"><p>Rank skills for <code>query</code> using BM25+, trigger boosts, optional semantic RRF fusion, and optional caller-supplied <code>scorer</code> hook.</p></div>
+</div>
+<div class="api-item" id="skillrouter-route-within-budget">
+<div class="api-head">
+<code class="api-name">SkillRouter::route_within_budget</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillRouter::route_within_budget(Self, StringView, max_tokens~ : Int32, top_k? : Int32, scorer? : (StringView, @spec.Skill) -&gt; Double, config? : RouterConfig) -&gt; Array[(@spec.Skill, Double)]</pre>
+<div class="api-doc"><p>Route skills for <code>query</code> and greedily pack highest-ranked results whose cumulative tier-1 token cost stays <code>&lt;= max_tokens</code>.</p></div>
+</div>
+</div>
+<h3 class="api-group">Traits</h3>
+<div class="api-type" id="skillembedder">
+<div class="api-head">
+<code class="api-name">SkillEmbedder</code>
+<span class="api-kind">trait</span>
+</div>
+<pre class="api-sig">pub(open) trait SkillEmbedder</pre>
+<div class="api-doc"><p>Open seam for plugging dense semantic embeddings into <code>SkillRouter</code>.</p><p>Implement this single-method trait to upgrade lexical BM25+ routing to hybrid BM25 + semantic Reciprocal Rank Fusion (RRF) without coupling <code>moonskill</code> to any specific LLM provider SDK.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Method</th><th scope="col">Signature</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>embed</code></td><td>embed(Self, StringView) -&gt; Array[Double]</td><td>Embed <code>text</code> into a dense vector.</td></tr></tbody></table>
+</div>
+  </section>
+
+  <section class="section" id="pkg-spec" data-section data-label="spec">
+    <h2 class="sec"><span class="n">07</span><span class="t">moonbitstack/moonskill/spec</span><span class="of">of 02</span></h2>
+    <p class="lede">A package of this module.</p>
+<h3 class="api-group">Values</h3>
+<div class="api-list">
+<div class="api-item" id="base-name">
+<div class="api-head">
+<code class="api-name">base_name</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn base_name(StringView) -&gt; String</pre>
+<div class="api-doc"><p>Last segment of a path.</p></div>
+</div>
+<div class="api-item" id="decode-utf8">
+<div class="api-head">
+<code class="api-name">decode_utf8</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn decode_utf8(Bytes) -&gt; String raise Refused</pre>
+</div>
+<div class="api-item" id="default-ignore-matcher">
+<div class="api-head">
+<code class="api-name">default_ignore_matcher</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn default_ignore_matcher() -&gt; @ignore.IgnoreMatcher</pre>
+<div class="api-doc"><p>Default ignore rules for repository skill trees.</p></div>
+</div>
+<div class="api-item" id="detect-heading-jumps">
+<div class="api-head">
+<code class="api-name">detect_heading_jumps</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn detect_heading_jumps(StringView) -&gt; Array[HeadingJump]</pre>
+<div class="api-doc"><p>Detect heading level skips (e.g., jumping from H1 directly to H3).</p></div>
+</div>
+<div class="api-item" id="discover">
+<div class="api-head">
+<code class="api-name">discover</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn discover(&amp;Source) -&gt; Array[Skill]</pre>
+<div class="api-doc"><p>Discover and eagerly parse every skill offered by <code>source</code>.</p></div>
+</div>
+<div class="api-item" id="discover-catalog">
+<div class="api-head">
+<code class="api-name">discover_catalog</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn discover_catalog(&amp;Source, header_max_bytes? : Int32) -&gt; SkillCatalog</pre>
+<div class="api-doc"><p>Discover skills lazily: decode only the frontmatter prefix of each skill document up to <code>header_max_bytes</code> (default 4096 bytes).</p></div>
+</div>
+<div class="api-item" id="escape-xml">
+<div class="api-head">
+<code class="api-name">escape_xml</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn escape_xml(String) -&gt; String</pre>
+<div class="api-doc"><p>Escape XML special characters to neutralize prompt-injection breakouts.</p></div>
+</div>
+<div class="api-item" id="extract-fenced-tools">
+<div class="api-head">
+<code class="api-name">extract_fenced_tools</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_fenced_tools(StringView) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Detect shell/tool invocations referenced inside fenced code blocks for static cross-checking against <code>PermissionManifest.allowed_tools</code>.</p></div>
+</div>
+<div class="api-item" id="extract-refs">
+<div class="api-head">
+<code class="api-name">extract_refs</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_refs(StringView) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Extract relative Markdown/image link targets pointing at bundled skill folders (<code>references/</code>, <code>scripts/</code>, <code>assets/</code>) or escaping via <code>../</code>.</p><p>Powered by <code>@moonmd</code> AST so pseudo-links inside fenced code blocks or inline code spans are never misreported as broken references.</p></div>
+</div>
+<div class="api-item" id="extract-schemas">
+<div class="api-head">
+<code class="api-name">extract_schemas</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_schemas(StringView) -&gt; Array[SchemaBlock]</pre>
+<div class="api-doc"><p>Extract embedded JSON/YAML/TOML schema code blocks from the Markdown AST.</p></div>
+</div>
+<div class="api-item" id="extract-section">
+<div class="api-head">
+<code class="api-name">extract_section</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_section(StringView, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Look up a section by heading title or slug (case-insensitive).</p></div>
+</div>
+<div class="api-item" id="extract-sections">
+<div class="api-head">
+<code class="api-name">extract_sections</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn extract_sections(StringView) -&gt; Array[SectionInfo]</pre>
+<div class="api-doc"><p>Extract structured sections from a Markdown body using <code>@moonmd</code> AST.</p></div>
+</div>
+<div class="api-item" id="faults">
+<div class="api-head">
+<code class="api-name">faults</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn faults(StringView, root? : String, limits? : Limits) -&gt; Array[Fault]</pre>
+<div class="api-doc"><p>Parse and validate a <code>SKILL.md</code> document in one call.</p></div>
+</div>
+<div class="api-item" id="header-prefix-end">
+<div class="api-head">
+<code class="api-name">header_prefix_end</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn header_prefix_end(BytesView, Int32) -&gt; Int32?</pre>
+<div class="api-doc"><p>Return the byte length of the prefix containing the opening and closing <code>---</code> frontmatter fences, or <code>None</code> if unclosed within <code>text</code>.</p></div>
+</div>
+<div class="api-item" id="is-valid-version">
+<div class="api-head">
+<code class="api-name">is_valid_version</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn is_valid_version(StringView) -&gt; Bool</pre>
+<div class="api-doc"><p>Whether <code>s</code> is a valid semantic version string according to <code>@moonsver</code>.</p></div>
+</div>
+<div class="api-item" id="join-path">
+<div class="api-head">
+<code class="api-name">join_path</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn join_path(StringView, StringView) -&gt; String</pre>
+<div class="api-doc"><p>Join <code>a</code> and <code>b</code> with a single <code>/</code> separator.</p></div>
+</div>
+<div class="api-item" id="limits">
+<div class="api-head">
+<code class="api-name">limits</code>
+<span class="api-kind">value</span>
+</div>
+<pre class="api-sig">let limits : Limits</pre>
+<div class="api-doc"><p>Default limits matching the Agent Skills specification.</p></div>
+</div>
+<div class="api-item" id="limits-schema">
+<div class="api-head">
+<code class="api-name">limits_schema</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn limits_schema() -&gt; @moonknob.KnobSchema</pre>
+<div class="api-doc"><p>Schema metadata describing <code>Limits</code> knobs for docs/env generation.</p></div>
+</div>
+<div class="api-item" id="load">
+<div class="api-head">
+<code class="api-name">load</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn load(&amp;Source, root~ : String) -&gt; Skill</pre>
+<div class="api-doc"><p>One skill from a directory.</p><p>Raises when the directory holds no document, or when the document is not readable as one: a caller that wants to carry on past a broken skill uses <code>check</code>, which reports the same trouble as a fault.</p></div>
+</div>
+<div class="api-item" id="parse">
+<div class="api-head">
+<code class="api-name">parse</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse(StringView, root? : String) -&gt; Skill raise Refused</pre>
+<div class="api-doc"><p>Read a full skill document (frontmatter + Markdown body).</p></div>
+</div>
+<div class="api-item" id="parse-manifest">
+<div class="api-head">
+<code class="api-name">parse_manifest</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_manifest(Map[String, @json.Json]) -&gt; PermissionManifest</pre>
+<div class="api-doc"><p>Parse a <code>PermissionManifest</code> from a skill frontmatter mapping.</p><p>Reads: - <code>allowed-tools</code>: space- or comma-separated patterns (spec field) - <code>metadata.fs-read</code> / <code>metadata.fs-write</code> / <code>metadata.net-allow</code> / <code>metadata.exec-allow</code> / <code>metadata.deny</code>: comma- or space-separated lists</p></div>
+</div>
+<div class="api-item" id="parse-meta">
+<div class="api-head">
+<code class="api-name">parse_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn parse_meta(StringView, root? : String, document? : String) -&gt; SkillMeta raise Refused</pre>
+<div class="api-doc"><p>Parse only the tier-1 frontmatter metadata without copying or trimming the Markdown body. Used by lazy catalog discovery.</p></div>
+</div>
+<div class="api-item" id="prompt">
+<div class="api-head">
+<code class="api-name">prompt</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn prompt(ArrayView[Skill]) -&gt; String</pre>
+<div class="api-doc"><p>Render the tier-1 <code>&lt;available_skills&gt;</code> XML prompt block for full skills.</p></div>
+</div>
+<div class="api-item" id="prompt-meta">
+<div class="api-head">
+<code class="api-name">prompt_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn prompt_meta(ArrayView[SkillMeta]) -&gt; String</pre>
+<div class="api-doc"><p>Render the tier-1 <code>&lt;available_skills&gt;</code> XML prompt block from lightweight <code>SkillMeta</code> headers without touching any Markdown body.</p></div>
+</div>
+<div class="api-item" id="read-document-bytes">
+<div class="api-head">
+<code class="api-name">read_document_bytes</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn read_document_bytes(&amp;Source, String) -&gt; (String, Bytes)</pre>
+<div class="api-doc"><p>Read raw bytes of <code>SKILL.md</code> or <code>skill.md</code> inside <code>root</code>.</p></div>
+</div>
+<div class="api-item" id="read-resource">
+<div class="api-head">
+<code class="api-name">read_resource</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn read_resource(&amp;Source, Skill, rel_path~ : StringView, max_bytes? : Int32) -&gt; Bytes raise ResourceError</pre>
+<div class="api-doc"><p>Read a tier-3 resource inside <code>skill</code> through <code>source</code>, enforcing root sandboxing via <code>Skill::resolve</code> (<code>@moonglob.jail_resolve</code>) and a byte budget.</p></div>
+</div>
+<div class="api-item" id="resolve-in-root">
+<div class="api-head">
+<code class="api-name">resolve_in_root</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn resolve_in_root(StringView, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Resolve a relative resource path inside <code>root</code> with <code>@moonglob</code> jail checks.</p></div>
+</div>
+<div class="api-item" id="tool-matches">
+<div class="api-head">
+<code class="api-name">tool_matches</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn tool_matches(StringView, StringView) -&gt; Bool</pre>
+<div class="api-doc"><p>Match a tool pattern such as <code>Read</code>, <code>Bash(git:*)</code>, <code>Bash(git status)</code>, or <code>mcp://github/*</code> against a concrete tool request.</p></div>
+</div>
+<div class="api-item" id="try-read">
+<div class="api-head">
+<code class="api-name">try_read</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn try_read(&amp;Source, String) -&gt; Bytes?</pre>
+</div>
+<div class="api-item" id="validate">
+<div class="api-head">
+<code class="api-name">validate</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn validate(Skill, limits? : Limits) -&gt; Array[Fault]</pre>
+<div class="api-doc"><p>Validate a full <code>Skill</code> against specification rules and limits.</p></div>
+</div>
+<div class="api-item" id="validate-bundle">
+<div class="api-head">
+<code class="api-name">validate_bundle</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn validate_bundle(&amp;Source, Skill) -&gt; Array[String]</pre>
+<div class="api-doc"><p>Verify every bundled resource link in <code>skill.body</code> (extracted via <code>@moonmd</code> AST so fenced code examples are ignored) resolves inside the skill root and exists in <code>source</code>.</p></div>
+</div>
+<div class="api-item" id="validate-meta">
+<div class="api-head">
+<code class="api-name">validate_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn validate_meta(SkillMeta, limits? : Limits) -&gt; Array[Fault]</pre>
+<div class="api-doc"><p>Validate a lightweight tier-1 <code>SkillMeta</code> without needing the body.</p></div>
+</div>
+</div>
+<h3 class="api-group">Errors</h3>
+<div class="api-type" id="refused">
+<div class="api-head">
+<code class="api-name">Refused</code>
+<span class="api-kind">error</span>
+</div>
+<pre class="api-sig">pub(all) suberror Refused</pre>
+<div class="api-doc"><p>Why a skill document was refused before it could become a <code>Skill</code>.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>MissingFrontmatter</code></td><td>&mdash;</td><td>The text does not open with the <code>---</code> fence.</td></tr><tr><td><code>UnclosedFrontmatter</code></td><td>&mdash;</td><td>The opening fence has no closing <code>---</code>.</td></tr><tr><td><code>BadYaml</code></td><td>String</td><td>The frontmatter is not YAML the strict reader accepts.</td></tr><tr><td><code>NotAMapping</code></td><td>&mdash;</td><td>The frontmatter is YAML, but not a mapping.</td></tr><tr><td><code>NotUtf8</code></td><td>Int32</td><td>The bytes are not UTF-8; the offset is where decoding stopped.</td></tr><tr><td><code>NoDocument</code></td><td>&mdash;</td><td>A skill directory offered neither <code>SKILL.md</code> nor <code>skill.md</code>.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="refused-equal">
+<div class="api-head">
+<code class="api-name">Refused::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="refused-error-class">
+<div class="api-head">
+<code class="api-name">Refused::error_class</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::error_class(Self) -&gt; @moonward.ErrorClass</pre>
+</div>
+<div class="api-item" id="refused-message">
+<div class="api-head">
+<code class="api-name">Refused::message</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::message(Self) -&gt; String</pre>
+<div class="api-doc"><p>The refusal in one sentence, worded to align with <code>skills-ref</code>.</p></div>
+</div>
+<div class="api-item" id="refused-not-equal">
+<div class="api-head">
+<code class="api-name">Refused::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="refused-output">
+<div class="api-head">
+<code class="api-name">Refused::output</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::output(Self, &amp;Logger) -&gt; Unit</pre>
+</div>
+<div class="api-item" id="refused-to-repr">
+<div class="api-head">
+<code class="api-name">Refused::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+<div class="api-item" id="refused-to-string">
+<div class="api-head">
+<code class="api-name">Refused::to_string</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Refused::to_string(Self) -&gt; String</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Show</code></p>
+<p class="api-impl">implements <code>@moonward.ErrorClassified</code></p>
+<div class="api-type" id="resourceerror">
+<div class="api-head">
+<code class="api-name">ResourceError</code>
+<span class="api-kind">error</span>
+</div>
+<pre class="api-sig">pub(all) suberror ResourceError</pre>
+<div class="api-doc"><p>Failure when loading a tier-3 bundled skill resource.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>OutsideRoot</code></td><td>String</td><td>The requested relative path escapes the skill root or is not relative.</td></tr><tr><td><code>TooLarge</code></td><td>Int32, Int32</td><td>The resource exceeds the caller&#x27;s byte budget.</td></tr><tr><td><code>NotFound</code></td><td>String</td><td>The resource could not be read from the source.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="resourceerror-equal">
+<div class="api-head">
+<code class="api-name">ResourceError::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="resourceerror-error-class">
+<div class="api-head">
+<code class="api-name">ResourceError::error_class</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::error_class(Self) -&gt; @moonward.ErrorClass</pre>
+</div>
+<div class="api-item" id="resourceerror-message">
+<div class="api-head">
+<code class="api-name">ResourceError::message</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::message(Self) -&gt; String</pre>
+<div class="api-doc"><p>Human-readable message for a <code>ResourceError</code>.</p></div>
+</div>
+<div class="api-item" id="resourceerror-not-equal">
+<div class="api-head">
+<code class="api-name">ResourceError::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="resourceerror-output">
+<div class="api-head">
+<code class="api-name">ResourceError::output</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::output(Self, &amp;Logger) -&gt; Unit</pre>
+</div>
+<div class="api-item" id="resourceerror-to-repr">
+<div class="api-head">
+<code class="api-name">ResourceError::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+<div class="api-item" id="resourceerror-to-string">
+<div class="api-head">
+<code class="api-name">ResourceError::to_string</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn ResourceError::to_string(Self) -&gt; String</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Show</code></p>
+<p class="api-impl">implements <code>@moonward.ErrorClassified</code></p>
+<h3 class="api-group">Types and methods</h3>
+<div class="api-type" id="catalogstats">
+<div class="api-head">
+<code class="api-name">CatalogStats</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct CatalogStats</pre>
+<div class="api-doc"><p>Telemetry summary for lazy progressive disclosure overhead.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>skill_count</code></td><td>Int32</td><td>Number of skills indexed at tier 1.</td></tr><tr><td><code>activated_count</code></td><td>Int32</td><td>Number of skills hydrated to tier 2.</td></tr><tr><td><code>header_bytes_read</code></td><td>Int32</td><td>Total header bytes decoded during tier-1 discovery.</td></tr><tr><td><code>body_bytes_read</code></td><td>Int32</td><td>Total full document bytes hydrated during tier-2 activation.</td></tr><tr><td><code>resource_bytes_read</code></td><td>Int32</td><td>Total resource bytes read at tier 3.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="catalogstats-equal">
+<div class="api-head">
+<code class="api-name">CatalogStats::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CatalogStats::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="catalogstats-from-json">
+<div class="api-head">
+<code class="api-name">CatalogStats::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CatalogStats::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="catalogstats-not-equal">
+<div class="api-head">
+<code class="api-name">CatalogStats::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CatalogStats::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="catalogstats-to-json">
+<div class="api-head">
+<code class="api-name">CatalogStats::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CatalogStats::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="catalogstats-to-repr">
+<div class="api-head">
+<code class="api-name">CatalogStats::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn CatalogStats::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="decision">
+<div class="api-head">
+<code class="api-name">Decision</code>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig">pub(all) enum Decision</pre>
+<div class="api-doc"><p>Policy verdict returned by capability permission guards.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>Allow</code></td><td>&mdash;</td><td></td></tr><tr><td><code>Deny</code></td><td>String</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="decision-equal">
+<div class="api-head">
+<code class="api-name">Decision::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="decision-from-json">
+<div class="api-head">
+<code class="api-name">Decision::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="decision-is-allowed">
+<div class="api-head">
+<code class="api-name">Decision::is_allowed</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::is_allowed(Self) -&gt; Bool</pre>
+<div class="api-doc"><p>Whether a verdict allows the requested capability.</p></div>
+</div>
+<div class="api-item" id="decision-not-equal">
+<div class="api-head">
+<code class="api-name">Decision::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="decision-to-json">
+<div class="api-head">
+<code class="api-name">Decision::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="decision-to-repr">
+<div class="api-head">
+<code class="api-name">Decision::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Decision::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="fault">
+<div class="api-head">
+<code class="api-name">Fault</code>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig">pub(all) enum Fault</pre>
+<div class="api-doc"><p>A rule of the Agent Skills specification that a skill does not meet.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>UnexpectedFields</code></td><td>Array[String]</td><td></td></tr><tr><td><code>MissingName</code></td><td>&mdash;</td><td></td></tr><tr><td><code>NameEmpty</code></td><td>&mdash;</td><td></td></tr><tr><td><code>NameTooLong</code></td><td>String, Int32, Int32</td><td></td></tr><tr><td><code>NameNotLowercase</code></td><td>String</td><td></td></tr><tr><td><code>NameEdgeHyphen</code></td><td>&mdash;</td><td></td></tr><tr><td><code>NameDoubleHyphen</code></td><td>&mdash;</td><td></td></tr><tr><td><code>NameBadCharacter</code></td><td>String</td><td></td></tr><tr><td><code>NameMismatch</code></td><td>String, String</td><td></td></tr><tr><td><code>MissingDescription</code></td><td>&mdash;</td><td></td></tr><tr><td><code>DescriptionEmpty</code></td><td>&mdash;</td><td></td></tr><tr><td><code>DescriptionTooLong</code></td><td>Int32, Int32</td><td></td></tr><tr><td><code>CompatibilityNotText</code></td><td>&mdash;</td><td></td></tr><tr><td><code>CompatibilityTooLong</code></td><td>Int32, Int32</td><td></td></tr><tr><td><code>Malformed</code></td><td>Refused</td><td></td></tr><tr><td><code>MissingPath</code></td><td>String</td><td></td></tr><tr><td><code>NotADirectory</code></td><td>String</td><td></td></tr><tr><td><code>MissingDocument</code></td><td>&mdash;</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="fault-equal">
+<div class="api-head">
+<code class="api-name">Fault::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="fault-kind">
+<div class="api-head">
+<code class="api-name">Fault::kind</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::kind(Self) -&gt; String</pre>
+<div class="api-doc"><p>A stable machine-readable tag for the fault.</p></div>
+</div>
+<div class="api-item" id="fault-message">
+<div class="api-head">
+<code class="api-name">Fault::message</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::message(Self) -&gt; String</pre>
+<div class="api-doc"><p>The fault in one sentence, worded to align with <code>skills-ref</code>.</p></div>
+</div>
+<div class="api-item" id="fault-not-equal">
+<div class="api-head">
+<code class="api-name">Fault::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="fault-output">
+<div class="api-head">
+<code class="api-name">Fault::output</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::output(Self, &amp;Logger) -&gt; Unit</pre>
+</div>
+<div class="api-item" id="fault-to-repr">
+<div class="api-head">
+<code class="api-name">Fault::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+<div class="api-item" id="fault-to-string">
+<div class="api-head">
+<code class="api-name">Fault::to_string</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Fault::to_string(Self) -&gt; String</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Show</code></p>
+<div class="api-type" id="fsmode">
+<div class="api-head">
+<code class="api-name">FsMode</code>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig">pub(all) enum FsMode</pre>
+<div class="api-doc"><p>Filesystem access mode for a capability rule.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Variant</th><th scope="col">Payload</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>ReadOnly</code></td><td>&mdash;</td><td></td></tr><tr><td><code>ReadWrite</code></td><td>&mdash;</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="fsmode-equal">
+<div class="api-head">
+<code class="api-name">FsMode::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn FsMode::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="fsmode-from-json">
+<div class="api-head">
+<code class="api-name">FsMode::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn FsMode::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="fsmode-not-equal">
+<div class="api-head">
+<code class="api-name">FsMode::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn FsMode::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="fsmode-to-json">
+<div class="api-head">
+<code class="api-name">FsMode::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn FsMode::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="fsmode-to-repr">
+<div class="api-head">
+<code class="api-name">FsMode::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn FsMode::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="headingjump">
+<div class="api-head">
+<code class="api-name">HeadingJump</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct HeadingJump</pre>
+<div class="api-doc"><p>Heading level jump reported by the static linter (e.g. <code>h1 -&gt; h3</code>).</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>from_level</code></td><td>Int32</td><td></td></tr><tr><td><code>to_level</code></td><td>Int32</td><td></td></tr><tr><td><code>title</code></td><td>String</td><td></td></tr><tr><td><code>line</code></td><td>Int32</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="headingjump-equal">
+<div class="api-head">
+<code class="api-name">HeadingJump::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn HeadingJump::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="headingjump-from-json">
+<div class="api-head">
+<code class="api-name">HeadingJump::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn HeadingJump::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="headingjump-not-equal">
+<div class="api-head">
+<code class="api-name">HeadingJump::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn HeadingJump::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="headingjump-to-json">
+<div class="api-head">
+<code class="api-name">HeadingJump::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn HeadingJump::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="headingjump-to-repr">
+<div class="api-head">
+<code class="api-name">HeadingJump::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn HeadingJump::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="lazyskill">
+<div class="api-head">
+<code class="api-name">LazySkill</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct LazySkill</pre>
+<div class="api-doc"><p>A lazily loaded skill entry: tier-1 <code>SkillMeta</code> is immediately resident, while the tier-2 <code>Skill</code> body is hydrated on demand and cached.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>meta</code></td><td>SkillMeta</td><td></td></tr><tr><td><code>mut</code></td><td>body_cache : Skill?</td><td></td></tr><tr><td><code>mut</code></td><td>body_bytes : Int32</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="lazyskill-activate">
+<div class="api-head">
+<code class="api-name">LazySkill::activate</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn LazySkill::activate(Self, &amp;Source) -&gt; Skill</pre>
+<div class="api-doc"><p>Hydrate and cache the full tier-2 <code>Skill</code> from <code>source</code>.</p></div>
+</div>
+<div class="api-item" id="lazyskill-activate-section">
+<div class="api-head">
+<code class="api-name">LazySkill::activate_section</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn LazySkill::activate_section(Self, &amp;Source, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Hydrate tier 2 if needed and return only the named Markdown AST section.</p></div>
+</div>
+<div class="api-item" id="lazyskill-is-activated">
+<div class="api-head">
+<code class="api-name">LazySkill::is_activated</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LazySkill::is_activated(Self) -&gt; Bool</pre>
+<div class="api-doc"><p>Whether tier-2 body hydration has already occurred.</p></div>
+</div>
+<div class="api-item" id="lazyskill-meta">
+<div class="api-head">
+<code class="api-name">LazySkill::meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn LazySkill::meta(Self) -&gt; SkillMeta</pre>
+<div class="api-doc"><p>Lightweight tier-1 metadata without triggering tier-2 hydration.</p></div>
+</div>
+</div>
+<div class="api-type" id="limits">
+<div class="api-head">
+<code class="api-name">Limits</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct Limits</pre>
+<div class="api-doc"><p>Length and budget limits the validator enforces on a skill.</p><p>Follows the <code>@moonknob</code> <code>Preset &lt; Limits &lt; Flat</code> merge lattice so callers can layer organization presets, record overrides, and flat optional args.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>Int32</td><td>Longest <code>name</code>, in characters. Specification default: 64.</td></tr><tr><td><code>description</code></td><td>Int32</td><td>Longest <code>description</code>, in characters. Specification default: 1024.</td></tr><tr><td><code>compatibility</code></td><td>Int32</td><td>Longest <code>compatibility</code>, in characters. Specification default: 500.</td></tr><tr><td><code>max_body_tokens</code></td><td>Int32</td><td>Soft budget for tier-2 Markdown body tokens (used by linter).</td></tr><tr><td><code>max_resource_bytes</code></td><td>Int32</td><td>Maximum bytes allowed per tier-3 resource read.</td></tr><tr><td><code>max_refs</code></td><td>Int32</td><td>Maximum bundled resource links recommended per skill.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="limits-equal">
+<div class="api-head">
+<code class="api-name">Limits::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="limits-from-json">
+<div class="api-head">
+<code class="api-name">Limits::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="limits-not-equal">
+<div class="api-head">
+<code class="api-name">Limits::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="limits-resolve">
+<div class="api-head">
+<code class="api-name">Limits::resolve</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::resolve(config? : Self, name? : Int32, description? : Int32, compatibility? : Int32, max_body_tokens? : Int32, max_resource_bytes? : Int32, max_refs? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+<div class="api-doc"><p>Resolve effective <code>Limits</code> with <code>Preset &lt; config &lt; flat</code> precedence.</p></div>
+</div>
+<div class="api-item" id="limits-to-json">
+<div class="api-head">
+<code class="api-name">Limits::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="limits-to-repr">
+<div class="api-head">
+<code class="api-name">Limits::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Limits::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Default</code></p>
+<p class="api-impl">implements <code>@moonknob.Mergeable</code></p>
+<div class="api-type" id="memsource">
+<div class="api-head">
+<code class="api-name">MemSource</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct MemSource</pre>
+<div class="api-doc"><p>Deterministic in-memory <code>Source</code> usable on all four targets.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>files</code></td><td>Map[String, Bytes]</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="memsource-get">
+<div class="api-head">
+<code class="api-name">MemSource::get</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn MemSource::get(Self, String) -&gt; Bytes?</pre>
+<div class="api-doc"><p>Read raw bytes at <code>path</code> if present.</p></div>
+</div>
+<div class="api-item" id="memsource-list">
+<div class="api-head">
+<code class="api-name">MemSource::list</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn MemSource::list(Self) -&gt; Array[String]</pre>
+</div>
+<div class="api-item" id="memsource-new">
+<div class="api-head">
+<code class="api-name">MemSource::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn MemSource::new() -&gt; Self</pre>
+<div class="api-doc"><p>Create an empty <code>MemSource</code>.</p></div>
+</div>
+<div class="api-item" id="memsource-of">
+<div class="api-head">
+<code class="api-name">MemSource::of</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn MemSource::of(Map[String, Bytes]) -&gt; Self</pre>
+<div class="api-doc"><p>Create a <code>MemSource</code> populated from an existing file map.</p></div>
+</div>
+<div class="api-item" id="memsource-read">
+<div class="api-head">
+<code class="api-name">MemSource::read</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn MemSource::read(Self, String) -&gt; Bytes</pre>
+</div>
+<div class="api-item" id="memsource-set">
+<div class="api-head">
+<code class="api-name">MemSource::set</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn MemSource::set(Self, String, Bytes) -&gt; Unit</pre>
+<div class="api-doc"><p>Insert or overwrite raw bytes at <code>path</code>.</p></div>
+</div>
+<div class="api-item" id="memsource-set-text">
+<div class="api-head">
+<code class="api-name">MemSource::set_text</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn MemSource::set_text(Self, String, StringView) -&gt; Unit</pre>
+<div class="api-doc"><p>Insert or overwrite UTF-8 text at <code>path</code>.</p></div>
+</div>
+</div>
+<p class="api-impl">implements <code>Source</code></p>
+<div class="api-type" id="permissionmanifest">
+<div class="api-head">
+<code class="api-name">PermissionManifest</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct PermissionManifest</pre>
+<div class="api-doc"><p>Structured capability permission manifest parsed from <code>allowed-tools</code> and optional <code>metadata</code> permission declarations (<code>fs</code>, <code>net</code>, <code>exec</code>).</p><p>Follows deny-by-default least-privilege semantics: when a scope is empty, requests in that capability class are denied unless explicitly permitted.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>allowed_tools</code></td><td>Array[String]</td><td>Allowed tool/MCP patterns (e.g. <code>Read</code>, <code>Bash(git:*)</code>, <code>mcp://github/*</code>).</td></tr><tr><td><code>fs_read</code></td><td>Array[String]</td><td>Allowed relative read-only filesystem glob prefixes.</td></tr><tr><td><code>fs_write</code></td><td>Array[String]</td><td>Allowed relative read-write filesystem glob prefixes.</td></tr><tr><td><code>net_allow</code></td><td>Array[String]</td><td>Allowed outbound network hosts/ports (e.g. <code>api.github.com</code>, <code>*.openai.com:443</code>).</td></tr><tr><td><code>exec_allow</code></td><td>Array[String]</td><td>Allowed script runners / interpreters (e.g. <code>python3</code>, <code>node</code>, <code>sh</code>).</td></tr><tr><td><code>denied</code></td><td>Array[String]</td><td>Explicit deny patterns that override any allow rule.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="permissionmanifest-check-exec">
+<div class="api-head">
+<code class="api-name">PermissionManifest::check_exec</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::check_exec(Self, StringView) -&gt; Decision</pre>
+<div class="api-doc"><p>Check whether running a script with <code>interpreter</code> is permitted.</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-check-fs">
+<div class="api-head">
+<code class="api-name">PermissionManifest::check_fs</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::check_fs(Self, StringView, StringView, mode? : FsMode) -&gt; Decision</pre>
+<div class="api-doc"><p>Check whether accessing <code>rel_path</code> in <code>mode</code> is permitted inside the <code>@moonglob</code> jail rooted at <code>root</code>.</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-check-net">
+<div class="api-head">
+<code class="api-name">PermissionManifest::check_net</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::check_net(Self, StringView) -&gt; Decision</pre>
+<div class="api-doc"><p>Check whether connecting to <code>host</code> (optionally <code>host:port</code>) is allowed.</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-check-tool">
+<div class="api-head">
+<code class="api-name">PermissionManifest::check_tool</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::check_tool(Self, StringView) -&gt; Decision</pre>
+<div class="api-doc"><p>Check whether invoking <code>tool</code> (e.g. <code>Read</code>, <code>Bash(git status)</code>, <code>mcp://gh/issue</code>) is permitted by this manifest. Explicit <code>denied</code> rules always win.</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-empty">
+<div class="api-head">
+<code class="api-name">PermissionManifest::empty</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::empty() -&gt; Self</pre>
+<div class="api-doc"><p>Empty least-privilege manifest (denies everything).</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-equal">
+<div class="api-head">
+<code class="api-name">PermissionManifest::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="permissionmanifest-from-json">
+<div class="api-head">
+<code class="api-name">PermissionManifest::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="permissionmanifest-intersect">
+<div class="api-head">
+<code class="api-name">PermissionManifest::intersect</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::intersect(Self, Self) -&gt; Self</pre>
+<div class="api-doc"><p>Compute the least-privilege intersection of two manifests (<code>Deny</code> absorbs).</p></div>
+</div>
+<div class="api-item" id="permissionmanifest-not-equal">
+<div class="api-head">
+<code class="api-name">PermissionManifest::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="permissionmanifest-to-json">
+<div class="api-head">
+<code class="api-name">PermissionManifest::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="permissionmanifest-to-repr">
+<div class="api-head">
+<code class="api-name">PermissionManifest::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn PermissionManifest::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="schemablock">
+<div class="api-head">
+<code class="api-name">SchemaBlock</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct SchemaBlock</pre>
+<div class="api-doc"><p>A fenced code block containing JSON or YAML schema definitions.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>lang</code></td><td>String</td><td>Normalized fence language tag (<code>json</code>, <code>yaml</code>, <code>yml</code>, <code>toml</code>).</td></tr><tr><td><code>section</code></td><td>String</td><td>Optional heading title containing the schema block.</td></tr><tr><td><code>content</code></td><td>String</td><td>Raw fenced code content.</td></tr><tr><td><code>info</code></td><td>String</td><td>Fence info string.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="schemablock-equal">
+<div class="api-head">
+<code class="api-name">SchemaBlock::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SchemaBlock::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="schemablock-from-json">
+<div class="api-head">
+<code class="api-name">SchemaBlock::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SchemaBlock::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="schemablock-not-equal">
+<div class="api-head">
+<code class="api-name">SchemaBlock::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SchemaBlock::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="schemablock-to-json">
+<div class="api-head">
+<code class="api-name">SchemaBlock::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SchemaBlock::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="schemablock-to-repr">
+<div class="api-head">
+<code class="api-name">SchemaBlock::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SchemaBlock::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="sectioninfo">
+<div class="api-head">
+<code class="api-name">SectionInfo</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct SectionInfo</pre>
+<div class="api-doc"><p>A Markdown section extracted from a skill body via <code>@moonmd</code> AST.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>level</code></td><td>Int32</td><td>Heading depth (<code>1</code>..<code>6</code>).</td></tr><tr><td><code>title</code></td><td>String</td><td>Plain heading title text.</td></tr><tr><td><code>slug</code></td><td>String</td><td>URL-friendly slug generated by <code>@moonmd.slugify</code>.</td></tr><tr><td><code>body</code></td><td>String</td><td>Rendered Markdown body inside this section (excluding the heading line).</td></tr><tr><td><code>first_line</code></td><td>Int32</td><td>Starting line number in the document body.</td></tr><tr><td><code>last_line</code></td><td>Int32</td><td>Ending line number in the document body.</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="sectioninfo-equal">
+<div class="api-head">
+<code class="api-name">SectionInfo::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SectionInfo::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="sectioninfo-from-json">
+<div class="api-head">
+<code class="api-name">SectionInfo::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SectionInfo::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="sectioninfo-not-equal">
+<div class="api-head">
+<code class="api-name">SectionInfo::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SectionInfo::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="sectioninfo-to-json">
+<div class="api-head">
+<code class="api-name">SectionInfo::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SectionInfo::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="sectioninfo-to-repr">
+<div class="api-head">
+<code class="api-name">SectionInfo::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SectionInfo::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="skill">
+<div class="api-head">
+<code class="api-name">Skill</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct Skill</pre>
+<div class="api-doc"><p>Full skill document: frontmatter metadata, Markdown body, and root location.</p><p>The three tiers of progressive disclosure map directly to: - Tier 1: <code>Skill::meta_only</code> / <code>Skill::summary</code> - Tier 2: <code>body</code> (or AST sections via <code>extract_sections</code>) - Tier 3: bundled files resolved via <code>Skill::resolve</code></p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>String</td><td>The <code>name</code> field, trimmed.</td></tr><tr><td><code>description</code></td><td>String</td><td>The <code>description</code> field, trimmed.</td></tr><tr><td><code>body</code></td><td>String</td><td>The Markdown after the frontmatter, trimmed at both ends.</td></tr><tr><td><code>meta</code></td><td>Map[String, @json.Json]</td><td>The whole frontmatter mapping.</td></tr><tr><td><code>root</code></td><td>String</td><td>The skill directory path, or empty when parsed without a directory.</td></tr><tr><td><code>document</code></td><td>String</td><td>Document filename inside <code>root</code> (<code>SKILL.md</code> or <code>skill.md</code>).</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skill-allowed-tools">
+<div class="api-head">
+<code class="api-name">Skill::allowed_tools</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::allowed_tools(Self) -&gt; String?</pre>
+<div class="api-doc"><p>The experimental <code>allowed-tools</code> field, or <code>None</code>.</p></div>
+</div>
+<div class="api-item" id="skill-compatibility">
+<div class="api-head">
+<code class="api-name">Skill::compatibility</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::compatibility(Self) -&gt; String?</pre>
+<div class="api-doc"><p>The <code>compatibility</code> field, or <code>None</code> when absent or not text.</p></div>
+</div>
+<div class="api-item" id="skill-equal">
+<div class="api-head">
+<code class="api-name">Skill::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skill-from-json">
+<div class="api-head">
+<code class="api-name">Skill::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="skill-from-meta">
+<div class="api-head">
+<code class="api-name">Skill::from_meta</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::from_meta(SkillMeta, String) -&gt; Self</pre>
+<div class="api-doc"><p>Build a full <code>Skill</code> from tier-1 metadata and a Markdown body.</p></div>
+</div>
+<div class="api-item" id="skill-license">
+<div class="api-head">
+<code class="api-name">Skill::license</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::license(Self) -&gt; String?</pre>
+<div class="api-doc"><p>The <code>license</code> field, or <code>None</code> when absent or not text.</p></div>
+</div>
+<div class="api-item" id="skill-location">
+<div class="api-head">
+<code class="api-name">Skill::location</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::location(Self) -&gt; String</pre>
+<div class="api-doc"><p>The path of the document inside its skill directory.</p></div>
+</div>
+<div class="api-item" id="skill-meta-only">
+<div class="api-head">
+<code class="api-name">Skill::meta_only</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::meta_only(Self) -&gt; SkillMeta</pre>
+<div class="api-doc"><p>Project a full <code>Skill</code> down to its lightweight tier-1 <code>SkillMeta</code>.</p></div>
+</div>
+<div class="api-item" id="skill-metadata">
+<div class="api-head">
+<code class="api-name">Skill::metadata</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::metadata(Self) -&gt; Map[String, String]?</pre>
+<div class="api-doc"><p>The <code>metadata</code> mapping as string-to-string pairs, or <code>None</code> when absent.</p></div>
+</div>
+<div class="api-item" id="skill-not-equal">
+<div class="api-head">
+<code class="api-name">Skill::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skill-permissions">
+<div class="api-head">
+<code class="api-name">Skill::permissions</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::permissions(Self) -&gt; PermissionManifest</pre>
+<div class="api-doc"><p>Parsed capability permission manifest derived from frontmatter.</p></div>
+</div>
+<div class="api-item" id="skill-resolve">
+<div class="api-head">
+<code class="api-name">Skill::resolve</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::resolve(Self, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Resolve a tier-3 relative file path inside <code>self.root</code>.</p><p>Uses <code>@moonglob.jail_resolve</code> to guarantee the resolved path cannot escape the skill root via <code>..</code>, backslashes, absolute paths, or URI schemes.</p></div>
+</div>
+<div class="api-item" id="skill-section">
+<div class="api-head">
+<code class="api-name">Skill::section</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::section(Self, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Extract a single section body by heading title (case-insensitive).</p></div>
+</div>
+<div class="api-item" id="skill-sections">
+<div class="api-head">
+<code class="api-name">Skill::sections</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::sections(Self) -&gt; Array[SectionInfo]</pre>
+<div class="api-doc"><p>Extract structured Markdown sections from <code>self.body</code> using <code>@moonmd</code> AST.</p></div>
+</div>
+<div class="api-item" id="skill-summary">
+<div class="api-head">
+<code class="api-name">Skill::summary</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::summary(Self) -&gt; String</pre>
+<div class="api-doc"><p>The metadata tier summary line (<code>name: description</code>).</p></div>
+</div>
+<div class="api-item" id="skill-to-descriptor-json">
+<div class="api-head">
+<code class="api-name">Skill::to_descriptor_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::to_descriptor_json(Self) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Standard MCP resource descriptor JSON for a skill document.</p></div>
+</div>
+<div class="api-item" id="skill-to-json">
+<div class="api-head">
+<code class="api-name">Skill::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="skill-to-repr">
+<div class="api-head">
+<code class="api-name">Skill::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn Skill::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="skillcatalog">
+<div class="api-head">
+<code class="api-name">SkillCatalog</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct SkillCatalog</pre>
+<div class="api-doc"><p>Lazy three-tier progressive disclosure catalog backed by a <code>Source</code>.</p><p>Tier 1 (<code>discover_catalog</code>) parses only frontmatter prefixes (bounded by <code>header_max_bytes</code>, zero Markdown body allocation). Tier 2 (<code>activate</code> / <code>activate_section</code>) hydrates bodies on demand. Tier 3 (<code>open_resource</code>) reads bundled assets inside <code>@moonglob</code> jail sandboxing.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>entries</code></td><td>Array[LazySkill]</td><td></td></tr><tr><td><code>index</code></td><td>Map[String, Int32]</td><td></td></tr><tr><td><code>header_bytes_read</code></td><td>Int32</td><td></td></tr><tr><td><code>mut</code></td><td>resource_bytes_read : Int32</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillcatalog-activate">
+<div class="api-head">
+<code class="api-name">SkillCatalog::activate</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn SkillCatalog::activate(Self, &amp;Source, StringView) -&gt; Skill?</pre>
+<div class="api-doc"><p>Activate tier 2 for the named skill and return the full <code>Skill</code>.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-activate-section">
+<div class="api-head">
+<code class="api-name">SkillCatalog::activate_section</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn SkillCatalog::activate_section(Self, &amp;Source, StringView, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Activate tier 2 for the named skill and return a specific AST section.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-get">
+<div class="api-head">
+<code class="api-name">SkillCatalog::get</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCatalog::get(Self, StringView) -&gt; LazySkill?</pre>
+<div class="api-doc"><p>Look up a <code>LazySkill</code> entry by skill name.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-length">
+<div class="api-head">
+<code class="api-name">SkillCatalog::length</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCatalog::length(Self) -&gt; Int32</pre>
+<div class="api-doc"><p>Number of indexed skills.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-load-all">
+<div class="api-head">
+<code class="api-name">SkillCatalog::load_all</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn SkillCatalog::load_all(Self, &amp;Source) -&gt; Array[Skill]</pre>
+<div class="api-doc"><p>Eagerly hydrate all skills in the catalog.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-metas">
+<div class="api-head">
+<code class="api-name">SkillCatalog::metas</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCatalog::metas(Self) -&gt; Array[SkillMeta]</pre>
+<div class="api-doc"><p>Return all tier-1 <code>SkillMeta</code> entries in deterministic order.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-open-resource">
+<div class="api-head">
+<code class="api-name">SkillCatalog::open_resource</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn SkillCatalog::open_resource(Self, &amp;Source, StringView, rel_path~ : StringView, max_bytes? : Int32) -&gt; Bytes raise ResourceError</pre>
+<div class="api-doc"><p>Read a tier-3 bundled resource inside the named skill with jail sandboxing.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-prompt">
+<div class="api-head">
+<code class="api-name">SkillCatalog::prompt</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCatalog::prompt(Self) -&gt; String</pre>
+<div class="api-doc"><p>Render the tier-1 <code>&lt;available_skills&gt;</code> prompt block without hydrating bodies.</p></div>
+</div>
+<div class="api-item" id="skillcatalog-stats">
+<div class="api-head">
+<code class="api-name">SkillCatalog::stats</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillCatalog::stats(Self) -&gt; CatalogStats</pre>
+<div class="api-doc"><p>Current disclosure telemetry counters.</p></div>
+</div>
+</div>
+<div class="api-type" id="skillmeta">
+<div class="api-head">
+<code class="api-name">SkillMeta</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub(all) struct SkillMeta</pre>
+<div class="api-doc"><p>Lightweight tier-1 metadata carrier for a skill directory (no body text).</p><p>Designed for large catalogs (100-1000+ skills) where scanning only the YAML frontmatter prefix avoids allocating megabytes of Markdown bodies until a skill is explicitly activated.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td>String</td><td>The <code>name</code> field, trimmed.</td></tr><tr><td><code>description</code></td><td>String</td><td>The <code>description</code> field, trimmed.</td></tr><tr><td><code>meta</code></td><td>Map[String, @json.Json]</td><td>The full parsed frontmatter mapping.</td></tr><tr><td><code>root</code></td><td>String</td><td>The skill directory root path.</td></tr><tr><td><code>document</code></td><td>String</td><td>Document filename inside <code>root</code> (<code>SKILL.md</code> or <code>skill.md</code>).</td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="skillmeta-allowed-tools">
+<div class="api-head">
+<code class="api-name">SkillMeta::allowed_tools</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::allowed_tools(Self) -&gt; String?</pre>
+<div class="api-doc"><p>Optional experimental <code>allowed-tools</code> field.</p></div>
+</div>
+<div class="api-item" id="skillmeta-compatibility">
+<div class="api-head">
+<code class="api-name">SkillMeta::compatibility</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::compatibility(Self) -&gt; String?</pre>
+<div class="api-doc"><p>Optional <code>compatibility</code> field.</p></div>
+</div>
+<div class="api-item" id="skillmeta-equal">
+<div class="api-head">
+<code class="api-name">SkillMeta::equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skillmeta-from-json">
+<div class="api-head">
+<code class="api-name">SkillMeta::from_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</pre>
+</div>
+<div class="api-item" id="skillmeta-license">
+<div class="api-head">
+<code class="api-name">SkillMeta::license</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::license(Self) -&gt; String?</pre>
+<div class="api-doc"><p>Optional <code>license</code> field.</p></div>
+</div>
+<div class="api-item" id="skillmeta-location">
+<div class="api-head">
+<code class="api-name">SkillMeta::location</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::location(Self) -&gt; String</pre>
+<div class="api-doc"><p>Full path of the skill document inside its root.</p></div>
+</div>
+<div class="api-item" id="skillmeta-metadata">
+<div class="api-head">
+<code class="api-name">SkillMeta::metadata</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::metadata(Self) -&gt; Map[String, String]?</pre>
+<div class="api-doc"><p>Optional <code>metadata</code> mapping coerced to string values.</p></div>
+</div>
+<div class="api-item" id="skillmeta-not-equal">
+<div class="api-head">
+<code class="api-name">SkillMeta::not_equal</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::not_equal(Self, Self) -&gt; Bool</pre>
+</div>
+<div class="api-item" id="skillmeta-permissions">
+<div class="api-head">
+<code class="api-name">SkillMeta::permissions</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::permissions(Self) -&gt; PermissionManifest</pre>
+<div class="api-doc"><p>Parsed capability permission manifest derived from frontmatter.</p></div>
+</div>
+<div class="api-item" id="skillmeta-resolve">
+<div class="api-head">
+<code class="api-name">SkillMeta::resolve</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::resolve(Self, StringView) -&gt; String?</pre>
+<div class="api-doc"><p>Resolve a tier-3 relative path inside <code>self.root</code> using <code>@moonglob</code> jail.</p></div>
+</div>
+<div class="api-item" id="skillmeta-summary">
+<div class="api-head">
+<code class="api-name">SkillMeta::summary</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::summary(Self) -&gt; String</pre>
+<div class="api-doc"><p>One-line tier-1 summary (<code>name: description</code>).</p></div>
+</div>
+<div class="api-item" id="skillmeta-to-descriptor-json">
+<div class="api-head">
+<code class="api-name">SkillMeta::to_descriptor_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::to_descriptor_json(Self) -&gt; @json.Json</pre>
+<div class="api-doc"><p>Standard MCP resource descriptor JSON for a tier-1 <code>SkillMeta</code>.</p></div>
+</div>
+<div class="api-item" id="skillmeta-to-json">
+<div class="api-head">
+<code class="api-name">SkillMeta::to_json</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::to_json(Self) -&gt; @json.Json</pre>
+</div>
+<div class="api-item" id="skillmeta-to-repr">
+<div class="api-head">
+<code class="api-name">SkillMeta::to_repr</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn SkillMeta::to_repr(Self) -&gt; @debug.Repr</pre>
+</div>
+</div>
+<div class="api-type" id="vfssource">
+<div class="api-head">
+<code class="api-name">VfsSource</code>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig">pub struct VfsSource</pre>
+<div class="api-doc"><p><code>Source</code> adapter over <code>&amp;@moonnet/vfs.Fs</code> with <code>@moonglob.IgnoreMatcher</code> filtering (skips <code>.git</code>, <code>_build</code>, <code>node_modules</code> by default).</p></div>
+<table class="api-members"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>fs</code></td><td>&amp;@vfs.Fs</td><td></td></tr><tr><td><code>root</code></td><td>String</td><td></td></tr><tr><td><code>ignore</code></td><td>@ignore.IgnoreMatcher</td><td></td></tr></tbody></table>
+</div>
+<div class="api-list api-methods">
+<div class="api-item" id="vfssource-list">
+<div class="api-head">
+<code class="api-name">VfsSource::list</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn VfsSource::list(Self) -&gt; Array[String]</pre>
+</div>
+<div class="api-item" id="vfssource-new">
+<div class="api-head">
+<code class="api-name">VfsSource::new</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">fn VfsSource::new(&amp;@vfs.Fs, root? : String, ignore? : @ignore.IgnoreMatcher) -&gt; Self</pre>
+<div class="api-doc"><p>Wrap a virtual filesystem rooted at <code>root</code>.</p></div>
+</div>
+<div class="api-item" id="vfssource-read">
+<div class="api-head">
+<code class="api-name">VfsSource::read</code>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig">async fn VfsSource::read(Self, String) -&gt; Bytes</pre>
+</div>
+</div>
+<p class="api-impl">implements <code>Source</code></p>
+<h3 class="api-group">Traits</h3>
+<div class="api-type" id="source">
+<div class="api-head">
+<code class="api-name">Source</code>
+<span class="api-kind">trait</span>
+</div>
+<pre class="api-sig">pub(open) trait Source</pre>
+<div class="api-doc"><p>Storage abstraction where skill documents and bundled resources live.</p><p>Implement <code>list</code> and <code>read</code> for any backing medium (archive, DB, HTTP cache, browser OPFS, or local filesystem) to reuse discovery, lazy progressive disclosure, validation, and sandboxed resource loading unchanged.</p></div>
+<table class="api-members"><thead><tr><th scope="col">Method</th><th scope="col">Signature</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>list</code></td><td>list(Self) -&gt; Array[String]</td><td>The skill root directories offered by this source in deterministic order.</td></tr><tr><td><code>read</code></td><td>read(Self, String) -&gt; Bytes</td><td>Raw bytes of <code>path</code>.</td></tr></tbody></table>
 </div>
   </section>
 

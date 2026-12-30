@@ -1,0 +1,64 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonskill/router"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonskill/spec",
+}
+
+// Values
+pub let default_config : RouterConfig
+
+pub fn estimate_tokens(StringView) -> Int32
+
+pub fn match_skills(ArrayView[@spec.Skill], StringView, top_k? : Int32, embedder? : &SkillEmbedder, config? : RouterConfig) -> Array[(@spec.Skill, Double)]
+
+pub fn skill_meta_tokens(@spec.Skill) -> Int32
+
+pub fn tokenize(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct RouterConfig {
+  top_k : Int32
+  k1 : Double
+  b : Double
+  delta : Double
+  rrf_k : Int32
+  trigger_boost : Double
+  exclude_tags : Array[String]
+}
+pub fn RouterConfig::equal(Self, Self) -> Bool
+pub fn RouterConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RouterConfig::not_equal(Self, Self) -> Bool
+pub fn RouterConfig::to_json(Self) -> @json.Json
+pub fn RouterConfig::to_repr(Self) -> @debug.Repr
+pub impl Default for RouterConfig
+pub impl @moonknob.Mergeable for RouterConfig
+
+pub struct SkillRouter {
+  skills : Array[@spec.Skill]
+  tfs : Array[Map[String, Int32]]
+  lens : Array[Int32]
+  idf : Map[String, Double]
+  avg_len : Double
+  triggers : Array[Array[String]]
+  tags : Array[Array[String]]
+  vectors : Array[Array[Double]]?
+  embedder : &SkillEmbedder?
+}
+pub fn SkillRouter::length(Self) -> Int32
+pub fn SkillRouter::new(ArrayView[@spec.Skill], embedder? : &SkillEmbedder) -> Self
+pub fn SkillRouter::route(Self, StringView, top_k? : Int32, scorer? : (StringView, @spec.Skill) -> Double, config? : RouterConfig) -> Array[(@spec.Skill, Double)]
+pub fn SkillRouter::route_within_budget(Self, StringView, max_tokens~ : Int32, top_k? : Int32, scorer? : (StringView, @spec.Skill) -> Double, config? : RouterConfig) -> Array[(@spec.Skill, Double)]
+
+// Type aliases
+
+// Traits
+pub(open) trait SkillEmbedder {
+  fn embed(Self, StringView) -> Array[Double]
+}

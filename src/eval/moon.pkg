@@ -1,0 +1,7 @@
+// Static quality/collision linter and deterministic cassette evaluation harness.
+import {
+  "moonbitstack/moonskill/spec",
+  "moonbitstack/moonskill/router",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}

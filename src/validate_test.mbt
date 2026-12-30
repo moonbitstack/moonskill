@@ -26,7 +26,7 @@ test "a field the specification does not define is one fault, listing them all" 
   let faults = faults_of(
     "my-skill", "---\nname: my-skill\ndescription: A test skill\nversion: 1.0\nowner: someone\n---\nBody\n",
   )
-  assert_eq(faults, [@moonskill.UnexpectedFields(["owner", "version"])])
+  assert_eq(faults, [@moonskill.Fault::UnexpectedFields(["owner", "version"])])
   assert_eq(
     faults[0].message(),
     "Unexpected fields in frontmatter: owner, version. Only ['allowed-tools', 'compatibility', 'description', 'license', 'metadata', 'name'] are allowed.",
@@ -36,7 +36,7 @@ test "a field the specification does not define is one fault, listing them all" 
 ///|
 test "a missing name is reported as missing, not as empty" {
   assert_eq(faults_of("my-skill", "---\ndescription: No name.\n---\nBody\n"), [
-    @moonskill.MissingName,
+    @moonskill.Fault::MissingName,
   ])
 }
 
@@ -46,7 +46,7 @@ test "a blank name is reported as empty" {
     faults_of(
       "my-skill", "---\nname: \"  \"\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameEmpty],
+    [@moonskill.Fault::NameEmpty],
   )
 }
 
@@ -66,7 +66,7 @@ test "a name of exactly the limit passes and one character more does not" {
       longer,
       "---\nname: \{longer}\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameTooLong(longer, 65, 64)],
+    [@moonskill.Fault::NameTooLong(longer, 65, 64)],
   )
 }
 
@@ -76,7 +76,7 @@ test "an uppercase name is a fault" {
     faults_of(
       "NameUpper", "---\nname: NameUpper\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameNotLowercase("NameUpper")],
+    [@moonskill.Fault::NameNotLowercase("NameUpper")],
   )
 }
 
@@ -86,13 +86,13 @@ test "a hyphen at either end is a fault" {
     faults_of(
       "-leading", "---\nname: -leading\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameEdgeHyphen],
+    [@moonskill.Fault::NameEdgeHyphen],
   )
   assert_eq(
     faults_of(
       "trailing-", "---\nname: trailing-\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameEdgeHyphen],
+    [@moonskill.Fault::NameEdgeHyphen],
   )
 }
 
@@ -102,7 +102,7 @@ test "two hyphens in a row are a fault" {
     faults_of(
       "two--hyphens", "---\nname: two--hyphens\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameDoubleHyphen],
+    [@moonskill.Fault::NameDoubleHyphen],
   )
 }
 
@@ -112,13 +112,13 @@ test "a character that is neither letter, digit nor hyphen is a fault" {
     faults_of(
       "an_underscore", "---\nname: an_underscore\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameBadCharacter("an_underscore")],
+    [@moonskill.Fault::NameBadCharacter("an_underscore")],
   )
   assert_eq(
     faults_of(
       "a space", "---\nname: a space\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameBadCharacter("a space")],
+    [@moonskill.Fault::NameBadCharacter("a space")],
   )
 }
 
@@ -140,7 +140,7 @@ test "a name in a script other than Latin is a name" {
     faults_of(
       "НАВЫК", "---\nname: НАВЫК\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameNotLowercase("НАВЫК")],
+    [@moonskill.Fault::NameNotLowercase("НАВЫК")],
   )
 }
 
@@ -150,7 +150,7 @@ test "the directory and the name must agree" {
     faults_of(
       "other-name", "---\nname: my-skill\ndescription: A test skill\n---\nBody\n",
     ),
-    [@moonskill.NameMismatch("other-name", "my-skill")],
+    [@moonskill.Fault::NameMismatch("other-name", "my-skill")],
   )
 }
 
@@ -177,7 +177,7 @@ test "endings that compose to the same name are the same name" {
 ///|
 test "a missing description is reported as missing, not as empty" {
   assert_eq(faults_of("my-skill", "---\nname: my-skill\n---\nBody\n"), [
-    @moonskill.MissingDescription,
+    @moonskill.Fault::MissingDescription,
   ])
 }
 
@@ -185,7 +185,7 @@ test "a missing description is reported as missing, not as empty" {
 test "an empty description is a fault even when a name is fine" {
   assert_eq(
     faults_of("my-skill", "---\nname: my-skill\ndescription: \"\"\n---\nBody\n"),
-    [@moonskill.DescriptionEmpty],
+    [@moonskill.Fault::DescriptionEmpty],
   )
 }
 
@@ -205,7 +205,7 @@ test "a description of exactly the limit passes and one character more does not"
       "my-skill",
       "---\nname: my-skill\ndescription: \{longer}\n---\nBody\n",
     ),
-    [@moonskill.DescriptionTooLong(1025, 1024)],
+    [@moonskill.Fault::DescriptionTooLong(1025, 1024)],
   )
 }
 
@@ -225,7 +225,7 @@ test "a compatibility note of exactly the limit passes and one character more do
       "my-skill",
       "---\nname: my-skill\ndescription: A test skill\ncompatibility: \{longer}\n---\nBody\n",
     ),
-    [@moonskill.CompatibilityTooLong(501, 500)],
+    [@moonskill.Fault::CompatibilityTooLong(501, 500)],
   )
 }
 
@@ -235,7 +235,7 @@ test "a compatibility note that is not text is a fault" {
     faults_of(
       "my-skill", "---\nname: my-skill\ndescription: A test skill\ncompatibility:\n  - a\n---\nBody\n",
     ),
-    [@moonskill.CompatibilityNotText],
+    [@moonskill.Fault::CompatibilityNotText],
   )
 }
 
@@ -243,12 +243,12 @@ test "a compatibility note that is not text is a fault" {
 test "every fault is reported, in the order the frontmatter is read" {
   let text = "---\nname: Bad_Name\ndescription: \"\"\ncompatibility: \{String::make(501, 'x')}\nversion: 1.0\n---\nBody\n"
   assert_eq(faults_of("bad-name", text), [
-    @moonskill.UnexpectedFields(["version"]),
-    @moonskill.NameNotLowercase("Bad_Name"),
-    @moonskill.NameBadCharacter("Bad_Name"),
-    @moonskill.NameMismatch("bad-name", "Bad_Name"),
-    @moonskill.DescriptionEmpty,
-    @moonskill.CompatibilityTooLong(501, 500),
+    @moonskill.Fault::UnexpectedFields(["version"]),
+    @moonskill.Fault::NameNotLowercase("Bad_Name"),
+    @moonskill.Fault::NameBadCharacter("Bad_Name"),
+    @moonskill.Fault::NameMismatch("bad-name", "Bad_Name"),
+    @moonskill.Fault::DescriptionEmpty,
+    @moonskill.Fault::CompatibilityTooLong(501, 500),
   ])
 }
 
@@ -257,21 +257,17 @@ test "a client may hold a skill to a tighter budget" {
   let skill = @moonskill.parse(
     "---\nname: my-skill\ndescription: A test skill\n---\nBody\n",
   )
-  let tight : @moonskill.Limits = {
-    name: 64,
-    description: 4,
-    compatibility: 500,
-  }
+  let tight : @moonskill.Limits = { ..@moonskill.limits, description: 4, }
   assert_eq(@moonskill.validate(skill, limits=tight), [
-    @moonskill.DescriptionTooLong(12, 4),
+    @moonskill.Fault::DescriptionTooLong(12, 4),
   ])
   assert_eq(@moonskill.limits.description, 1024)
 }
 
 ///|
 test "the tag of a fault does not change with its wording" {
-  assert_eq(@moonskill.MissingName.kind(), "missing-name")
-  assert_eq(@moonskill.NameEdgeHyphen.kind(), "name-edge-hyphen")
+  assert_eq(@moonskill.Fault::MissingName.kind(), "missing-name")
+  assert_eq(@moonskill.Fault::NameEdgeHyphen.kind(), "name-edge-hyphen")
   assert_eq(@moonskill.Fault::MissingDocument.kind(), "missing-document")
 }
 

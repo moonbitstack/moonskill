@@ -1,0 +1,6 @@
+// Zero-cycle MCP Prompt and Resource descriptor bridge for `skill://` URIs.
+import {
+  "moonbitstack/moonskill/spec",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}

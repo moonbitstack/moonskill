@@ -74,20 +74,22 @@ pub async fn load(path : StringView) -> @moonskill.Skill {
 pub async fn check(path : StringView) -> Array[@moonskill.Fault] {
   let root = path.to_owned()
   if !@aiofs.exists(root) {
-    return [@moonskill.MissingPath(root)]
+    return [@moonskill.Fault::MissingPath(root)]
   }
   if @aiofs.kind(root) != @aiofs.Directory {
-    return [@moonskill.NotADirectory(root)]
+    return [@moonskill.Fault::NotADirectory(root)]
   }
   let document = match document_of(root) {
     Some(document) => document
-    None => return [@moonskill.MissingDocument]
+    None => return [@moonskill.Fault::MissingDocument]
   }
   let bytes = (@aiofs.read_file(document) : &@aio.Data).binary()
   let text = @utf8.decode(bytes, ignore_bom=false) catch {
     @utf8.Malformed(rest) =>
       return [
-        @moonskill.Malformed(@moonskill.NotUtf8(bytes.length() - rest.length())),
+        @moonskill.Fault::Malformed(
+          @moonskill.Refused::NotUtf8(bytes.length() - rest.length()),
+        ),
       ]
   }
   @moonskill.faults(text, root~)

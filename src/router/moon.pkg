@@ -1,0 +1,9 @@
+// Hybrid lexical (BM25+) and optional semantic vector (RRF) skill router.
+import {
+  "moonbitstack/moonskill/spec",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonknob",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+}

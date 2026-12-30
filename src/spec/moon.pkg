@@ -1,0 +1,19 @@
+// Core Agent Skills specification package: parsing, validation, progressive
+// disclosure (L1 -> L2 -> L3), capability permission manifests, and virtual
+// skill sources.
+warnings = "-14"
+
+import {
+  "moonbitstack/moonyaml/strict",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/normalize",
+  "moonbitstack/moonglob",
+  "moonbitstack/moonsver",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonmd",
+  "moonbitstack/moonward",
+  "moonbitstack/moonnet/vfs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}

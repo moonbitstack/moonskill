@@ -3,19 +3,13 @@
 
 ///|
 /// Why a skill document was refused before it could become a [`Skill`].
-///
-/// A refusal is about the shape of the document — no frontmatter, YAML that
-/// does not read, bytes that are not UTF-8. Whether the fields inside are
-/// allowed is [`validate`]'s question, and it answers with a list rather than a
-/// refusal so one run reports every fault.
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   /// The text does not open with the `---` fence.
   MissingFrontmatter
   /// The opening fence has no closing `---`.
   UnclosedFrontmatter
-  /// The frontmatter is not YAML the strict reader accepts. The text is the
-  /// reader's complaint, which begins with the line and column.
+  /// The frontmatter is not YAML the strict reader accepts.
   BadYaml(String)
   /// The frontmatter is YAML, but not a mapping.
   NotAMapping
@@ -31,6 +25,18 @@ pub impl Show for Refused with fn output(self, logger) {
 }
 
 ///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  match self {
+    MissingFrontmatter
+    | UnclosedFrontmatter
+    | BadYaml(_)
+    | NotAMapping
+    | NotUtf8(_)
+    | NoDocument => @moonward.ErrorClass::Refused
+  }
+}
+
+///|
 pub extend Refused with Eq::{not_equal, equal}
 
 ///|
@@ -40,8 +46,10 @@ pub extend Refused with @debug.Debug::{to_repr}
 pub extend Refused with Show::{to_string, output}
 
 ///|
-/// The refusal in one sentence, worded as the reference validator words it so a
-/// report from either reads the same.
+pub extend Refused with @moonward.ErrorClassified::{error_class}
+
+///|
+/// The refusal in one sentence, worded to align with `skills-ref`.
 pub fn Refused::message(self : Refused) -> String {
   match self {
     MissingFrontmatter => "SKILL.md must start with YAML frontmatter (---)"
@@ -54,55 +62,79 @@ pub fn Refused::message(self : Refused) -> String {
 }
 
 ///|
+/// Failure when loading a tier-3 bundled skill resource.
+#derive(Eq, @debug.Debug)
+pub(all) suberror ResourceError {
+  /// The requested relative path escapes the skill root or is not relative.
+  OutsideRoot(String)
+  /// The resource exceeds the caller's byte budget.
+  TooLarge(Int32, Int32)
+  /// The resource could not be read from the source.
+  NotFound(String)
+}
+
+///|
+pub impl Show for ResourceError with fn output(self, logger) {
+  logger.write_string(self.message())
+}
+
+///|
+pub impl @moonward.ErrorClassified for ResourceError with fn error_class(self) {
+  match self {
+    OutsideRoot(_) | NotFound(_) => @moonward.ErrorClass::Refused
+    TooLarge(_, _) => @moonward.ErrorClass::Exceeded
+  }
+}
+
+///|
+pub extend ResourceError with Eq::{not_equal, equal}
+
+///|
+pub extend ResourceError with @debug.Debug::{to_repr}
+
+///|
+pub extend ResourceError with Show::{to_string, output}
+
+///|
+pub extend ResourceError with @moonward.ErrorClassified::{error_class}
+
+///|
+/// Human-readable message for a [`ResourceError`].
+pub fn ResourceError::message(self : ResourceError) -> String {
+  match self {
+    OutsideRoot(path) => "Resource path escapes skill root: \{path}"
+    TooLarge(got, limit) =>
+      "Resource exceeds byte budget (\{got} > \{limit} bytes)"
+    NotFound(path) => "Resource not found: \{path}"
+  }
+}
+
+///|
 /// A rule of the Agent Skills specification that a skill does not meet.
-///
-/// [`validate`] reports every fault it finds, in the order a person reads the
-/// frontmatter: keys that do not belong, the name, the description, then
-/// `compatibility`. The last four only arise when a whole directory is checked:
-/// they are about the tree, not about a document that already parsed.
 #derive(Eq, @debug.Debug)
 pub(all) enum Fault {
-  /// Frontmatter keys the specification does not define, sorted.
   UnexpectedFields(Array[String])
-  /// The frontmatter has no `name`.
   MissingName
-  /// `name` is empty, blank, or not text.
   NameEmpty
-  /// `name` is longer than the limit: the name, how long it is, and the limit.
   NameTooLong(String, Int32, Int32)
-  /// `name` has an uppercase letter.
   NameNotLowercase(String)
-  /// `name` starts or ends with a hyphen.
   NameEdgeHyphen
-  /// `name` has two hyphens in a row.
   NameDoubleHyphen
-  /// `name` has a character that is neither a letter, a digit, nor a hyphen.
   NameBadCharacter(String)
-  /// The directory and the name differ: the directory name, then the name.
   NameMismatch(String, String)
-  /// The frontmatter has no `description`.
   MissingDescription
-  /// `description` is empty, blank, or not text.
   DescriptionEmpty
-  /// `description` is longer than the limit: how long it is, then the limit.
   DescriptionTooLong(Int32, Int32)
-  /// `compatibility` is present and is not text.
   CompatibilityNotText
-  /// `compatibility` is longer than the limit: how long it is, then the limit.
   CompatibilityTooLong(Int32, Int32)
-  /// The document could not be read as a skill at all.
   Malformed(Refused)
-  /// There is nothing at the path.
   MissingPath(String)
-  /// The path is a file, not a skill directory.
   NotADirectory(String)
-  /// The directory has no `SKILL.md` or `skill.md`.
   MissingDocument
 }
 
 ///|
-/// The fault in one sentence, worded as the reference validator words it so a
-/// report from either reads the same.
+/// The fault in one sentence, worded to align with `skills-ref`.
 pub fn Fault::message(self : Fault) -> String {
   match self {
     UnexpectedFields(fields) => {
@@ -149,9 +181,7 @@ pub extend Fault with @debug.Debug::{to_repr}
 pub extend Fault with Show::{to_string, output}
 
 ///|
-/// A stable tag for the fault, for reports that are read by a program rather
-/// than by a person. The wording of [`Fault::message`] may be rephrased; these
-/// do not change.
+/// A stable machine-readable tag for the fault.
 pub fn Fault::kind(self : Fault) -> String {
   match self {
     UnexpectedFields(_) => "unexpected-fields"

@@ -2,11 +2,25 @@
 package "moonbitstack/moonskill/laws"
 
 // Values
+pub fn budget_pack_step_bounded(Int32, Int32, Int32) -> Int32
+
 pub fn disclosure_tier_monotonic(Int32, Int32, Int32) -> Bool
+
+pub fn jail_depth_non_negative(Int32, Bool) -> Int32
+
+pub fn knob_merge_idempotent(Int32, Bool) -> Int32
+
+pub fn lazy_l1_read_bounded(Int32, Int32, Int32) -> Bool
+
+pub fn permission_deny_absorbs(Bool, Bool, Bool, Bool) -> Bool
+
+pub fn permission_intersect_idempotent(Bool, Bool) -> Bool
 
 pub fn resource_budget_bounded(Int32, Int32) -> Bool
 
 pub fn router_topk_bounded(Int32, Int32) -> Int32
+
+pub fn rrf_denom_strict_monotone(Int32, Int32, Int32) -> Bool
 
 pub fn semver_order_antisymmetric(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
 

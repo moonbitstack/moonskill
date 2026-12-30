@@ -62,7 +62,8 @@ test "a fence that never closes is refused" {
 test "yaml that does not read is refused" {
   let text = "---\nname: [broken\ndescription: broken\n---\nBody\n"
   match refusal(text) {
-    Some(@moonskill.BadYaml(reason)) => assert_true(reason.length() > 0)
+    Some(@moonskill.Refused::BadYaml(reason)) =>
+      assert_true(reason.length() > 0)
     Some(other) => fail("expected a YAML refusal, got \{other.message()}")
     None => fail("expected a YAML refusal")
   }
@@ -132,7 +133,7 @@ test "a block scalar reads as one string" {
 test "a duplicate key is refused rather than the last one winning" {
   let text = "---\nname: dup\ndescription: A test skill\nname: dup\n---\nBody\n"
   match refusal(text) {
-    Some(@moonskill.BadYaml(_)) => ()
+    Some(@moonskill.Refused::BadYaml(_)) => ()
     Some(other) => fail("expected a YAML refusal, got \{other.message()}")
     None => fail("expected a YAML refusal")
   }

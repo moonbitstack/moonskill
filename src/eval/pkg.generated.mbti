@@ -1,0 +1,110 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonskill/eval"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonskill/router",
+  "moonbitstack/moonskill/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct CassetteCase {
+  name : String
+  query : String
+  expected_top : Array[String]
+  max_tokens : Int32
+  forbidden_tools : Array[String]
+}
+pub fn CassetteCase::equal(Self, Self) -> Bool
+pub fn CassetteCase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CassetteCase::not_equal(Self, Self) -> Bool
+pub fn CassetteCase::to_json(Self) -> @json.Json
+pub fn CassetteCase::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct CassetteReport {
+  total : Int32
+  passed : Int32
+  failed : Int32
+  results : Array[CassetteResult]
+}
+pub fn CassetteReport::all_passed(Self) -> Bool
+pub fn CassetteReport::equal(Self, Self) -> Bool
+pub fn CassetteReport::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CassetteReport::not_equal(Self, Self) -> Bool
+pub fn CassetteReport::to_json(Self) -> @json.Json
+pub fn CassetteReport::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct CassetteResult {
+  name : String
+  passed : Bool
+  routed : Array[String]
+  tokens_used : Int32
+  failures : Array[String]
+}
+pub fn CassetteResult::equal(Self, Self) -> Bool
+pub fn CassetteResult::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CassetteResult::not_equal(Self, Self) -> Bool
+pub fn CassetteResult::to_json(Self) -> @json.Json
+pub fn CassetteResult::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct LintIssue {
+  severity : LintSeverity
+  code : String
+  skill : String
+  message : String
+}
+pub fn LintIssue::equal(Self, Self) -> Bool
+pub fn LintIssue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LintIssue::not_equal(Self, Self) -> Bool
+pub fn LintIssue::to_json(Self) -> @json.Json
+pub fn LintIssue::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum LintSeverity {
+  Warning
+  Error
+}
+pub fn LintSeverity::equal(Self, Self) -> Bool
+pub fn LintSeverity::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LintSeverity::not_equal(Self, Self) -> Bool
+pub fn LintSeverity::to_json(Self) -> @json.Json
+pub fn LintSeverity::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct SkillCassette {
+  cases : Array[CassetteCase]
+}
+pub fn SkillCassette::equal(Self, Self) -> Bool
+pub fn SkillCassette::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SkillCassette::new(Array[CassetteCase]) -> Self
+pub fn SkillCassette::not_equal(Self, Self) -> Bool
+pub fn SkillCassette::to_json(Self) -> @json.Json
+pub fn SkillCassette::to_repr(Self) -> @debug.Repr
+
+pub struct SkillHarness {
+  router : @router.SkillRouter
+  top_k : Int32
+}
+pub fn SkillHarness::new(ArrayView[@spec.Skill], top_k? : Int32, embedder? : &@router.SkillEmbedder) -> Self
+pub fn SkillHarness::run(Self, SkillCassette) -> CassetteReport
+
+pub struct SkillValidator {
+  limits : @spec.Limits
+  collision_threshold : Double
+}
+pub fn SkillValidator::lint_skill(Self, @spec.Skill) -> Array[LintIssue]
+pub fn SkillValidator::lint_workspace(Self, ArrayView[@spec.Skill]) -> Array[LintIssue]
+pub fn SkillValidator::new(limits? : @spec.Limits, collision_threshold? : Double) -> Self
+
+// Type aliases
+
+// Traits

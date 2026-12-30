@@ -1,23 +1,18 @@
-// The Agent Skills specification: what a `SKILL.md` may say, how a client
-// judges it, and how it loads the three tiers the specification describes.
-// https://agentskills.io/specification
-//
-// Nothing here touches a file: text in, `Skill` out. The directory reader is
-// `moonskill/fs`, so a client that keeps skills in a database or a tarball
-// implements `Source` and reuses `discover`.
+// Root facade re-exporting the Agent Skills specification, lazy three-tier
+// disclosure catalog, capability permission manifest, hybrid BM25+RRF router,
+// MCP descriptor bridge, and static linter / cassette harness.
 warnings = "-14"
 
 import {
-  "moonbitstack/moonyaml/strict",
-  "moonbitstack/moonucd",
-  "moonbitstack/moonucd/normalize",
-  "moonbitstack/moonglob",
-  "moonbitstack/moonsver",
-  "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/debug",
+  "moonbitstack/moonskill/spec",
+  "moonbitstack/moonskill/router",
+  "moonbitstack/moonskill/bridge",
+  "moonbitstack/moonskill/eval",
 }
 
 import {
   "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitstack/moonnet/vfs",
 } for "test"
