@@ -1,6 +1,6 @@
 name = "moonbitstack/moonskill"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -32,15 +32,15 @@ description = "Agent Skills for MoonBit: discover skill directories, read SKILL.
 source = "src"
 
 import {
-  "moonbitstack/moonyaml@0.4.0",
-  "moonbitstack/moonucd@0.4.0",
-  "moonbitstack/moonjson@0.8.0",
-  "moonbitstack/moonglob@0.4.0",
-  "moonbitstack/moonsver@0.4.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonmd@0.4.0",
-  "moonbitstack/moonward@0.5.0",
-  "moonbitstack/moonnet@0.7.0",
-  "moonbitstack/mooncli@0.4.0",
+  "moonbitstack/moonyaml@0.4.1",
+  "moonbitstack/moonucd@0.4.1",
+  "moonbitstack/moonjson@0.8.1",
+  "moonbitstack/moonglob@0.4.1",
+  "moonbitstack/moonsver@0.4.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonmd@0.4.1",
+  "moonbitstack/moonward@0.5.1",
+  "moonbitstack/moonnet@0.7.1",
+  "moonbitstack/mooncli@0.4.1",
   "moonbitlang/async@0.22.11",
 }
